@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MediaType {
+  MOVIE
+  SERIES
+}
+
+enum Status {
+  WANT_TO_WATCH
+  WATCHING
+  WATCHED
+  DROPPED
+}
+
+model User {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  name      String
+  email     String        @unique
+  password  String
+  createdAt DateTime      @default(now())
+  library   LibraryItem[]
+  lists     List[]
+}
+
+model Media {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  tmdbId       Int
+  mediaType    MediaType
+  title        String
+  posterPath   String?
+  releaseDate  String?
+  libraryItems LibraryItem[]
+  listItems    ListItem[]
+
+  @@unique([tmdbId, mediaType])
+}
+
+model LibraryItem {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @db.Uuid
+  mediaId    String   @db.Uuid
+  status     Status   @default(WANT_TO_WATCH)
+  isFavorite Boolean  @default(false)
+  rating     Int?
+  comment    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mediaId])
+  @@index([userId, status])
+}
+
+model List {
+  id     String     @id @default(uuid(7)) @db.Uuid
+  userId String     @db.Uuid
+  name   String
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items  ListItem[]
+
+  @@unique([userId, name])
+}
+
+model ListItem {
+  listId  String @db.Uuid
+  mediaId String @db.Uuid
+  list    List   @relation(fields: [listId], references: [id], onDelete: Cascade)
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([listId, mediaId])
+}
