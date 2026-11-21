@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class TmdbService {
@@ -62,6 +62,10 @@ export class TmdbService {
 
     async getMovie(id: string){
         const response = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${this.key}&language=pt-BR&append_to_response=videos,credits,watch/providers&include_video_language=pt,en,null`);
+        // O TMDB devolve 404 quando o id não existe
+        if (response.status === 404) {
+            throw new NotFoundException('Título não encontrado');
+        }
         if (!response.ok) {
             throw new Error('Erro ao conectar com o TMDB')
         }
@@ -73,6 +77,10 @@ export class TmdbService {
 
     async getTv(id: string){
         const response = await fetch(`https://api.themoviedb.org/3/tv/${id}?api_key=${this.key}&language=pt-BR&append_to_response=videos,credits,watch/providers&include_video_language=pt,en,null`);
+        // O TMDB devolve 404 quando o id não existe
+        if (response.status === 404) {
+            throw new NotFoundException('Título não encontrado');
+        }
         if (!response.ok) {
             throw new Error('Erro ao conectar com o TMDB')
         }
