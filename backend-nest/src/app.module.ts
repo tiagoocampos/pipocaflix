@@ -4,9 +4,11 @@ import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
+import { TmdbModule } from './tmdb/tmdb.module';
+import { LibraryModule } from './library/library.module';
 
 @Module({
-  imports: [UsersModule, PrismaModule, AuthModule],
+  imports: [UsersModule, PrismaModule, AuthModule, TmdbModule, LibraryModule],
   controllers: [AppController],
   providers: [AppService],
 })
