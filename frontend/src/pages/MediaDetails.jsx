@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { PageContainer } from '@/components/PageContainer'
 import { PosterImage } from '@/components/PosterImage'
 import { RatingBadge } from '@/components/RatingBadge'
+import { TrailerModal } from '@/components/TrailerModal'
 import { useAuth } from '@/context/AuthContext'
 import * as libraryService from '@/services/libraryService'
 import { getDetails, imageUrl } from '@/services/tmdbService'
@@ -217,6 +218,7 @@ function Details({ mediaType, tmdbId }) {
   const [media, setMedia] = useState(null)
   const [error, setError] = useState(null)
   const [reload, setReload] = useState(0)
+  const [trailerOpen, setTrailerOpen] = useState(false)
   const isValidId = /^\d+$/.test(tmdbId)
   useDocumentTitle(media?.title)
 
@@ -251,7 +253,7 @@ function Details({ mediaType, tmdbId }) {
   if (!media) {
     return (
       <PageContainer aria-busy="true" aria-label="Carregando">
-        <div className="grid gap-8 md:grid-cols-[240px_1fr]">
+        <div className="grid gap-8 md:grid-cols-[240px_minmax(0,1fr)]">
           <Skeleton className="aspect-[2/3] w-full max-w-60" />
           <div className="grid content-start gap-4">
             <Skeleton className="h-10 w-3/4" />
@@ -280,7 +282,7 @@ function Details({ mediaType, tmdbId }) {
           </div>
         )}
         <PageContainer className="relative">
-          <div className="grid gap-6 pt-16 md:grid-cols-[240px_1fr] md:gap-8 md:pt-24">
+          <div className="grid gap-6 pt-16 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8 md:pt-24">
             <div className="mx-auto w-48 md:w-full"><PosterImage path={media.posterPath} title={media.title} size="w342" /></div>
             <div className="grid content-start gap-4">
               <div>
@@ -305,18 +307,21 @@ function Details({ mediaType, tmdbId }) {
                 <h2 id="synopsis" className="mb-1 text-lg font-semibold">Sinopse</h2>
                 <p className="max-w-3xl leading-relaxed text-muted-foreground">{media.overview || 'Sinopse indisponível em português.'}</p>
               </section>
-              <div>
-                <Button asChild className="h-11 px-5">
-                  <a href={media.trailerUrl} target="_blank" rel="noreferrer"><PlayCircle /> Ver trailer</a>
-                </Button>
-              </div>
+              {media.trailerKey && (
+                <div>
+                  <Button className="h-11 px-5" onClick={() => setTrailerOpen(true)}>
+                    <PlayCircle /> Ver trailer
+                  </Button>
+                  <TrailerModal videoKey={media.trailerKey} open={trailerOpen} onOpenChange={setTrailerOpen} title={media.title} />
+                </div>
+              )}
             </div>
           </div>
         </PageContainer>
       </div>
 
-      <PageContainer className="grid gap-10 pt-0 lg:grid-cols-[1fr_380px]">
-        <div className="grid content-start gap-8">
+      <PageContainer className="grid gap-10 pt-0 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid min-w-0 content-start gap-8">
           {(media.providers.flatrate.length > 0 || media.providers.rent.length > 0 || media.providers.buy.length > 0) && (
             <section aria-labelledby="providers" className="grid gap-4">
               <h2 id="providers" className="text-lg font-semibold">Onde assistir (Brasil)</h2>

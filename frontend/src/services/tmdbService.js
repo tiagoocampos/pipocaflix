@@ -36,14 +36,27 @@ function toProviders(list = []) {
   }))
 }
 
+// Escolhe o id do vídeo no YouTube: primeiro Trailer, depois Teaser. Sem nenhum: null
+export function getTrailerKey(videos) {
+  const youtube = videos.filter((video) => video.site === 'YouTube')
+  for (const type of ['Trailer', 'Teaser']) {
+    const candidates = youtube.filter((video) => video.type === type)
+    // prefere oficial, depois português, depois inglês
+    const best =
+      candidates.find((video) => video.official && video.iso_639_1 === 'pt') ??
+      candidates.find((video) => video.official) ??
+      candidates.find((video) => video.iso_639_1 === 'pt') ??
+      candidates.find((video) => video.iso_639_1 === 'en') ??
+      candidates[0]
+    if (best) return best.key
+  }
+  return null
+}
+
 // Converte os detalhes (com trailer, elenco e onde assistir)
 function toDetails(raw, tmdbType) {
   const media = toMedia(raw, tmdbType)
   const brazil = raw['watch/providers']?.results?.BR ?? {}
-
-  // prefere trailer em português, depois em inglês, depois o primeiro
-  const trailers = (raw.videos?.results ?? []).filter((video) => video.site === 'YouTube' && video.type === 'Trailer')
-  const trailer = trailers.find((video) => video.iso_639_1 === 'pt') ?? trailers.find((video) => video.iso_639_1 === 'en') ?? trailers[0]
 
   return {
     ...media,
@@ -52,10 +65,7 @@ function toDetails(raw, tmdbType) {
     runtime: tmdbType === 'movie' ? raw.runtime || null : null,
     seasons: tmdbType === 'tv' ? (raw.number_of_seasons ?? null) : null,
     episodes: tmdbType === 'tv' ? (raw.number_of_episodes ?? null) : null,
-    // sem trailer: abre uma busca no YouTube
-    trailerUrl: trailer
-      ? `https://www.youtube.com/watch?v=${trailer.key}`
-      : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${media.title} trailer`)}`,
+    trailerKey: getTrailerKey(raw.videos?.results ?? []),
     providers: {
       flatrate: toProviders(brazil.flatrate),
       rent: toProviders(brazil.rent),
