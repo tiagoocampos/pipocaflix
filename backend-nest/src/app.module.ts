@@ -6,9 +6,11 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { TmdbModule } from './tmdb/tmdb.module';
 import { LibraryModule } from './library/library.module';
+import { ListsModule } from './lists/lists.module';
+import { StatsModule } from './stats/stats.module';
 
 @Module({
-  imports: [UsersModule, PrismaModule, AuthModule, TmdbModule, LibraryModule],
+  imports: [UsersModule, PrismaModule, AuthModule, TmdbModule, LibraryModule, ListsModule, StatsModule],
   controllers: [AppController],
   providers: [AppService],
 })
