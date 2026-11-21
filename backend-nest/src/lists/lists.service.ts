@@ -21,7 +21,11 @@ export class ListsService {
     async findAll(userId: string) {
         const lists = await this.prisma.list.findMany({
             where: { userId },
-            include: { _count: { select: { items: true } } },
+            include: {
+                _count: { select: { items: true } },
+                // só os 4 primeiros itens, para a capa da lista
+                items: { take: 4, include: { media: true } },
+            },
             orderBy: { name: 'asc' },
         });
 
@@ -30,6 +34,7 @@ export class ListsService {
             id: list.id,
             name: list.name,
             itemsCount: list._count.items,
+            items: list.items,
         }));
     }
 
