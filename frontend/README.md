@@ -1,16 +1,48 @@
-# React + Vite
+# PipocaFlix (frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+App para salvar filmes e séries, organizar por status (quero assistir, assistindo, assistido, abandonado), favoritar, dar nota e comentar, e montar listas.
 
-Currently, two official plugins are available:
+React 19 + Vite + Tailwind v4 + shadcn/ui. JavaScript + JSX, interface em português.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como rodar
 
-## React Compiler
+```bash
+cd frontend
+npm install
+cp .env.example .env   # preencha as variáveis abaixo
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Para cadastro e login, o backend precisa estar no ar (em `backend-nest/`: `docker compose up -d` e `npm run start:dev`).
 
-## Expanding the ESLint configuration
+Outros comandos: `npm run lint`, `npm run build`, `npm run preview`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Variáveis do `.env`
+
+| Variável | O que é |
+|---|---|
+| `VITE_API_URL` | Endereço da API do PipocaFlix. Em desenvolvimento: `http://localhost:3000`. |
+
+O `.env` não vai para o Git; só o `.env.example`.
+
+## Mapa de pastas (`src/`)
+
+| Pasta / arquivo | O que tem |
+|---|---|
+| `main.jsx` | Ponto de entrada: liga o React na página. |
+| `App.jsx` | Todas as rotas, o layout (cabeçalho + rodapé) e a proteção das páginas (`RequireAuth`, `GuestOnly`). |
+| `index.css` | Cores e estilos globais (Tailwind). |
+| `context/` | `AuthContext.jsx`: usuário logado, login, cadastro e logout. |
+| `services/` | Conversa com as APIs. `api.js` (axios + token), `authService.js`, `tmdbService.js` (catálogo) `libraryService.js`, `listsService.js` e `statsService.js`. |
+| `pages/` | Uma tela por arquivo, com a lógica dentro (estados no topo, `useEffect` que busca dados, funções de ação, JSX embaixo). |
+| `components/` | Peças usadas em mais de uma tela (cabeçalho, card de filme, avisos...). |
+| `components/ui/` | Componentes base do shadcn (botão, diálogo, etc.). Só os que são usados. |
+| `utils/` | `helpers.js`: `cn()`, formatação de data/nota, mensagens de erro e constantes (status, regras da senha). |
+
+## O que ainda falta no backend
+
+| Hoje | Onde | Quando o backend tiver |
+|---|---|---|
+| Excluir conta (botão desativado) | `pages/Profile.jsx` | `DELETE /users/me` |
+
+O frontend só conversa com a API do PipocaFlix; a chave do TMDB fica apenas no `.env` do backend. O token de login fica em `pipocaflix:token` (localStorage).
