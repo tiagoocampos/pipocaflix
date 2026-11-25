@@ -28,6 +28,7 @@ export class AuthService {
         id: user.id,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl,
       },
     };
   }
@@ -40,12 +41,16 @@ export class AuthService {
     });
   }
 
-  async validateGoogleUser(googleUser: { googleId: string; email: string; name: string }) {
+  async validateGoogleUser(googleUser: { googleId: string; email: string; name: string; avatarUrl?: string }) {
     const userByGoogle = await this.prisma.user.findUnique({
       where: { googleId: googleUser.googleId },
     });
     if (userByGoogle) {
-      return userByGoogle;
+      // atualiza a foto, caso o usuário tenha trocado no Google
+      return this.prisma.user.update({
+        where: { id: userByGoogle.id },
+        data: { avatarUrl: googleUser.avatarUrl },
+      });
     }
 
     const userByEmail = await this.prisma.user.findUnique({
@@ -54,7 +59,7 @@ export class AuthService {
     if (userByEmail) {
       return this.prisma.user.update({
         where: { id: userByEmail.id },
-        data: { googleId: googleUser.googleId },
+        data: { googleId: googleUser.googleId, avatarUrl: googleUser.avatarUrl },
       });
     }
 
@@ -63,6 +68,7 @@ export class AuthService {
         googleId: googleUser.googleId,
         email: googleUser.email,
         name: googleUser.name,
+        avatarUrl: googleUser.avatarUrl,
       },
     });
   }
