@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { LogOut, User } from 'lucide-react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
@@ -49,6 +49,8 @@ export function Header() {
               aria-label="Menu do usuário"
             >
               <Avatar>
+                {/* foto do Google; sem foto (ou se falhar), aparecem as iniciais */}
+                <AvatarImage src={user.avatarUrl ?? undefined} alt="" referrerPolicy="no-referrer" />
                 <AvatarFallback className="bg-primary font-medium text-primary-foreground">{getInitials(user.name)}</AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>

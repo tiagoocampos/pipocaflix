@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LogOut, Star, Trash2 } from 'lucide-react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -53,6 +53,7 @@ export default function Profile() {
       <PageHeader title="Perfil" />
       <section aria-label="Dados da conta" className="mb-8 flex items-center gap-4">
         <Avatar className="size-16">
+          <AvatarImage src={user.avatarUrl ?? undefined} alt="" referrerPolicy="no-referrer" />
           <AvatarFallback className="bg-primary text-xl font-medium text-primary-foreground">{getInitials(user.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
