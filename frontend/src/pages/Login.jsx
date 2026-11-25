@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AuthShell } from '@/components/AuthShell'
+import { GoogleLoginButton, OrDivider } from '@/components/GoogleLoginButton'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -54,6 +55,10 @@ export default function Login() {
 
   return (
     <AuthShell title="Entrar" description="Acesse sua biblioteca de filmes e séries.">
+      <div className="mb-5 grid gap-5">
+        <GoogleLoginButton />
+        <OrDivider />
+      </div>
       <form onSubmit={handleSubmit} noValidate className="grid gap-5">
         <div className="grid gap-2">
           <Label htmlFor="email">E-mail</Label>

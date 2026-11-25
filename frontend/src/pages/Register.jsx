@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AuthShell } from '@/components/AuthShell'
+import { GoogleLoginButton, OrDivider } from '@/components/GoogleLoginButton'
 import { PasswordChecklist } from '@/components/PasswordChecklist'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Button } from '@/components/ui/button'
@@ -75,6 +76,10 @@ export default function Register() {
 
   return (
     <AuthShell title="Criar conta" description="Salve, avalie e organize o que você assiste.">
+      <div className="mb-5 grid gap-5">
+        <GoogleLoginButton />
+        <OrDivider />
+      </div>
       <form onSubmit={handleSubmit} noValidate className="grid gap-5">
         <div className="grid gap-2">
           <Label htmlFor="name">Nome</Label>

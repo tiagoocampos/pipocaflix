@@ -40,6 +40,17 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // login com Google: o backend já devolveu o token, só falta buscar o usuário
+  async function loginWithToken(token) {
+    localStorage.setItem('pipocaflix:token', token)
+    try {
+      setUser(await authService.me())
+    } catch (error) {
+      localStorage.removeItem('pipocaflix:token')
+      throw error
+    }
+  }
+
   // cria a conta e já entra com os mesmos dados
   async function register({ name, email, password }) {
     await authService.register({ name, email, password })
@@ -52,7 +63,7 @@ export function AuthProvider({ children }) {
     navigate('/')
   }
 
-  return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, loading, login, loginWithToken, register, logout }}>{children}</AuthContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

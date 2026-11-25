@@ -17,6 +17,11 @@ export const authRoutes = {
     return data
   },
 
+  // endereço do login com Google (o navegador vai até ele; não é chamada do axios)
+  googleLoginUrl() {
+    return `${import.meta.env.VITE_API_URL}/auth/google/login`
+  },
+
   // precisa do token
   async me() {
     const { data } = await api.get('/users/me')
