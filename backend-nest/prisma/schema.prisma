@@ -25,6 +25,7 @@ model User {
   name      String
   email     String        @unique
   password  String?
+  avatarUrl String? // foto do perfil (vem do Google)
   createdAt DateTime      @default(now())
   library   LibraryItem[]
   lists     List[]

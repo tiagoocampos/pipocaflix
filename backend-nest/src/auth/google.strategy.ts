@@ -31,6 +31,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy) {
             googleId: profile.id,
             email: profile.emails[0].value,
             name: profile.displayName,
+            avatarUrl: profile.photos?.[0]?.value,
         });
     }
 }

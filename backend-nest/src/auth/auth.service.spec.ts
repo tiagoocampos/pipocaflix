@@ -12,7 +12,7 @@ describe('AuthService', () => {
     user: { findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
   };
 
-  const googleUser = { googleId: 'google-123', email: 'ana@test.com', name: 'Ana' };
+  const googleUser = { googleId: 'google-123', email: 'ana@test.com', name: 'Ana', avatarUrl: 'https://foto.test/ana.jpg' };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -29,15 +29,19 @@ describe('AuthService', () => {
   });
 
   describe('validateGoogleUser', () => {
-    it('should return the user found by googleId', async () => {
+    it('should return the user found by googleId (updating only the photo)', async () => {
       const user = { id: '1', ...googleUser };
       prismaMock.user.findUnique.mockResolvedValueOnce(user);
+      prismaMock.user.update.mockResolvedValue(user);
 
       const result = await service.validateGoogleUser(googleUser);
 
       expect(result).toBe(user);
+      expect(prismaMock.user.update).toHaveBeenCalledWith({
+        where: { id: '1' },
+        data: { avatarUrl: googleUser.avatarUrl },
+      });
       expect(prismaMock.user.create).not.toHaveBeenCalled();
-      expect(prismaMock.user.update).not.toHaveBeenCalled();
     });
 
     it('should link the googleId when the user is found by email', async () => {
@@ -52,7 +56,7 @@ describe('AuthService', () => {
 
       expect(prismaMock.user.update).toHaveBeenCalledWith({
         where: { id: '2' },
-        data: { googleId: googleUser.googleId },
+        data: { googleId: googleUser.googleId, avatarUrl: googleUser.avatarUrl },
       });
       expect(result).toBe(updatedUser);
       expect(prismaMock.user.create).not.toHaveBeenCalled();
@@ -66,7 +70,7 @@ describe('AuthService', () => {
       const result = await service.validateGoogleUser(googleUser);
 
       expect(prismaMock.user.create).toHaveBeenCalledWith({
-        data: { googleId: 'google-123', email: 'ana@test.com', name: 'Ana' },
+        data: { googleId: 'google-123', email: 'ana@test.com', name: 'Ana', avatarUrl: 'https://foto.test/ana.jpg' },
       });
       expect(result).toBe(createdUser);
     });
