@@ -408,10 +408,6 @@ export type EnumMediaTypeFieldUpdateOperationsInput = {
   set?: $Enums.MediaType
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type MediaCreateNestedOneWithoutLibraryItemsInput = {
   create?: Prisma.XOR<Prisma.MediaCreateWithoutLibraryItemsInput, Prisma.MediaUncheckedCreateWithoutLibraryItemsInput>
   connectOrCreate?: Prisma.MediaCreateOrConnectWithoutLibraryItemsInput
