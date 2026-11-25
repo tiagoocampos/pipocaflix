@@ -21,9 +21,10 @@ enum Status {
 
 model User {
   id        String        @id @default(uuid(7)) @db.Uuid
+  googleId String? @unique
   name      String
   email     String        @unique
-  password  String
+  password  String?
   createdAt DateTime      @default(now())
   library   LibraryItem[]
   lists     List[]
