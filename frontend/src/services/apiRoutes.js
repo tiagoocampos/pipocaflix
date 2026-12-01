@@ -134,3 +134,32 @@ export const statsRoutes = {
     return data
   },
 }
+
+// ---------- Backend: posts da comunidade (criar, editar e excluir precisam do token) ----------
+export const postsRoutes = {
+  async list() {
+    const { data } = await api.get('/posts')
+    return data
+  },
+
+  async get(id) {
+    const { data } = await api.get(`/posts/${id}`)
+    return data
+  },
+
+  // data: { content, imageUrl? }
+  async create(data) {
+    const { data: post } = await api.post('/posts', data)
+    return post
+  },
+
+  async update(id, data) {
+    const { data: post } = await api.patch(`/posts/${id}`, data)
+    return post
+  },
+
+  async remove(id) {
+    const { data } = await api.delete(`/posts/${id}`)
+    return data
+  },
+}
