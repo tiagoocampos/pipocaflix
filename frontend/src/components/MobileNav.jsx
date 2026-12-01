@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Bookmark, Compass, LogIn, ListVideo, Search, User } from 'lucide-react'
+import { Bookmark, Compass, MessagesSquare, LogIn, ListVideo, Search, User } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/utils/helpers'
 
@@ -8,12 +8,14 @@ const MEMBER_ITEMS = [
   { to: '/buscar', label: 'Buscar', icon: Search },
   { to: '/biblioteca', label: 'Biblioteca', icon: Bookmark },
   { to: '/listas', label: 'Listas', icon: ListVideo },
+  { to: '/comunidade', label: 'Comunidade', icon: MessagesSquare },
   { to: '/perfil', label: 'Perfil', icon: User },
 ]
 
 const GUEST_ITEMS = [
   { to: '/', label: 'Descobrir', icon: Compass, end: true },
   { to: '/buscar', label: 'Buscar', icon: Search },
+  { to: '/comunidade', label: 'Comunidade', icon: MessagesSquare },
   { to: '/entrar', label: 'Entrar', icon: LogIn },
 ]
 

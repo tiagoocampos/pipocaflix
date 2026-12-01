@@ -15,6 +15,7 @@ const LINKS = [
   { to: '/', label: 'Descobrir', end: true },
   { to: '/biblioteca', label: 'Biblioteca' },
   { to: '/listas', label: 'Listas' },
+  { to: '/comunidade', label: 'Comunidade' },
 ]
 
 export function Header() {

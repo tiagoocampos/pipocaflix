@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
 import Explore from '@/pages/Explore'
 import Home from '@/pages/Home'
+import Community from '@/pages/Community'
 import Library from '@/pages/Library'
 import AuthCallback from '@/pages/AuthCallback'
 import ListDetails from '@/pages/ListDetails'
@@ -81,6 +82,7 @@ const router = createBrowserRouter([
           { index: true, element: <Home /> },
           { path: 'explorar', element: <Explore /> },
           { path: 'buscar', element: <Search /> },
+          { path: 'comunidade', element: <Community /> },
           { path: 'filme/:tmdbId', element: <MediaDetails /> },
           { path: 'serie/:tmdbId', element: <MediaDetails /> },
           // volta do login com Google (fora do GuestOnly para não redirecionar antes de salvar o token)
