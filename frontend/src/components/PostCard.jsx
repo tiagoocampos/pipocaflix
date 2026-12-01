@@ -1,0 +1,127 @@
+import { useState } from 'react'
+import { Heart, MessageCircle, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { PostForm } from '@/components/PostForm'
+import { useAuth } from '@/context/AuthContext'
+import * as postsService from '@/services/postsService'
+import { getInitials, notifyPostError, timeAgo } from '@/utils/helpers'
+
+export function PostCard({ post, onChanged }) {
+  const { user } = useAuth()
+  const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
+
+  // o menu só aparece para o autor do post
+  const isOwner = Boolean(user) && user.id === post.author.id
+
+  async function editPost(data) {
+    try {
+      await postsService.update(post.id, data)
+      toast.success('Post atualizado!')
+      setEditing(false)
+      onChanged()
+      return false
+    } catch (error) {
+      notifyPostError(error)
+      return false
+    }
+  }
+
+  async function deletePost() {
+    try {
+      await postsService.remove(post.id)
+      toast.success('Post excluído')
+    } catch (error) {
+      if (error.response?.status === 404) toast.error('Post não encontrado')
+      else notifyPostError(error)
+    }
+    setDeleting(false)
+    onChanged()
+  }
+
+  return (
+    <article className="rounded-xl border border-border bg-card p-4">
+      <header className="flex items-center gap-3">
+        <Avatar>
+          <AvatarImage src={post.author.avatarUrl ?? undefined} alt="" referrerPolicy="no-referrer" />
+          <AvatarFallback className="bg-primary font-medium text-primary-foreground">{getInitials(post.author.name)}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{post.author.name}</p>
+          <p className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</p>
+        </div>
+
+        {isOwner && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-11" aria-label="Opções do post">
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem className="min-h-11" onSelect={() => setEditing(true)}><Pencil /> Editar</DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11 text-destructive" onSelect={() => setDeleting(true)}><Trash2 /> Excluir</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </header>
+
+      <p className="mt-3 text-sm break-words whitespace-pre-wrap">{post.content}</p>
+
+      {post.imageUrl && !imageFailed && (
+        <img
+          src={post.imageUrl}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setImageFailed(true)}
+          className="mt-3 max-h-96 w-full rounded-lg object-cover"
+        />
+      )}
+
+      {/* só informativo por enquanto */}
+      <footer className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1.5"><Heart className="size-4" aria-hidden /> {post._count.likes}</span>
+        <span className="flex items-center gap-1.5"><MessageCircle className="size-4" aria-hidden /> {post._count.comments}</span>
+      </footer>
+
+      {/* o conteúdo só existe enquanto aberto, assim o formulário sempre começa com os dados atuais */}
+      <Dialog open={editing} onOpenChange={setEditing}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar post</DialogTitle>
+          </DialogHeader>
+          <PostForm
+            initialContent={post.content}
+            initialImageUrl={post.imageUrl ?? ''}
+            submitLabel="Salvar"
+            onSubmit={editPost}
+            onCancel={() => setEditing(false)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleting} onOpenChange={setDeleting}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir este post?</AlertDialogTitle>
+            <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={deletePost}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </article>
+  )
+}

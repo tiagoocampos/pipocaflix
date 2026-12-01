@@ -97,3 +97,29 @@ export function notifyError(error, fallback) {
   if (error?.response?.status === 409) toast.warning(getErrorMessage(error, fallback))
   else toast.error(getErrorMessage(error, fallback))
 }
+
+export const POST_MAX_LENGTH = 500
+
+// "agora", "há 5 min", "há 2 h", "há 3 dias"; depois de 7 dias mostra a data por extenso
+export function timeAgo(date) {
+  const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000)
+  if (seconds < 60) return 'agora'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `há ${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `há ${hours} h`
+  const days = Math.floor(hours / 24)
+  if (days <= 7) return new Intl.RelativeTimeFormat('pt-BR', { numeric: 'always' }).format(-days, 'day')
+  return formatDate(date)
+}
+
+// Erro ao criar/editar/excluir post. 401 = sessão expirada; a lista de erros do backend vira texto com vírgula
+export function notifyPostError(error) {
+  if (error?.response?.status === 401) {
+    toast.error('Sua sessão expirou, entre novamente')
+    return
+  }
+  const message = error?.response?.data?.message
+  if (Array.isArray(message)) toast.error(message.join(', '))
+  else toast.error(getErrorMessage(error))
+}
