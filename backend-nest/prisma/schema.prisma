@@ -20,26 +20,90 @@ enum Status {
 }
 
 model User {
-  id        String        @id @default(uuid(7)) @db.Uuid
-  googleId String? @unique
+  id        String   @id @default(uuid(7)) @db.Uuid
+  googleId  String?  @unique
   name      String
-  email     String        @unique
+  email     String   @unique
   password  String?
   avatarUrl String? // foto do perfil (vem do Google)
-  createdAt DateTime      @default(now())
+  createdAt DateTime @default(now())
+
   library   LibraryItem[]
   lists     List[]
+  following Follow[]      @relation("UserFollowing")
+  followers Follow[]      @relation("UserFollowers")
+  posts     Post[]
+  comments  Comment[]
+  likes     Like[]
+}
+
+model Follow {
+  followerId  String   @db.Uuid
+  followingId String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Post {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  content   String
+  imageUrl  String?
+  authorId  String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  likes    Like[]
+
+  @@index([authorId, createdAt])
+}
+
+model Comment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  content   String
+  authorId  String   @db.Uuid
+  postId    String?  @db.Uuid
+  mediaId   String?  @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post   Post?  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  media  Media? @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([mediaId])
+}
+
+model Like {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  postId    String   @db.Uuid
+  authorId  String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, authorId])
 }
 
 model Media {
-  id           String        @id @default(uuid(7)) @db.Uuid
-  tmdbId       Int
-  mediaType    MediaType
-  title        String
-  posterPath   String?
-  releaseDate  String?
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tmdbId      Int
+  mediaType   MediaType
+  title       String
+  posterPath  String?
+  releaseDate String?
+
   libraryItems LibraryItem[]
   listItems    ListItem[]
+  comments     Comment[]
 
   @@unique([tmdbId, mediaType])
 }

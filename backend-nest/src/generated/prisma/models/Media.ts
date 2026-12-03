@@ -226,6 +226,7 @@ export type MediaWhereInput = {
   releaseDate?: Prisma.StringNullableFilter<"Media"> | string | null
   libraryItems?: Prisma.LibraryItemListRelationFilter
   listItems?: Prisma.ListItemListRelationFilter
+  comments?: Prisma.CommentListRelationFilter
 }
 
 export type MediaOrderByWithRelationInput = {
@@ -237,6 +238,7 @@ export type MediaOrderByWithRelationInput = {
   releaseDate?: Prisma.SortOrderInput | Prisma.SortOrder
   libraryItems?: Prisma.LibraryItemOrderByRelationAggregateInput
   listItems?: Prisma.ListItemOrderByRelationAggregateInput
+  comments?: Prisma.CommentOrderByRelationAggregateInput
 }
 
 export type MediaWhereUniqueInput = Prisma.AtLeast<{
@@ -252,6 +254,7 @@ export type MediaWhereUniqueInput = Prisma.AtLeast<{
   releaseDate?: Prisma.StringNullableFilter<"Media"> | string | null
   libraryItems?: Prisma.LibraryItemListRelationFilter
   listItems?: Prisma.ListItemListRelationFilter
+  comments?: Prisma.CommentListRelationFilter
 }, "id" | "tmdbId_mediaType">
 
 export type MediaOrderByWithAggregationInput = {
@@ -289,6 +292,7 @@ export type MediaCreateInput = {
   releaseDate?: string | null
   libraryItems?: Prisma.LibraryItemCreateNestedManyWithoutMediaInput
   listItems?: Prisma.ListItemCreateNestedManyWithoutMediaInput
+  comments?: Prisma.CommentCreateNestedManyWithoutMediaInput
 }
 
 export type MediaUncheckedCreateInput = {
@@ -300,6 +304,7 @@ export type MediaUncheckedCreateInput = {
   releaseDate?: string | null
   libraryItems?: Prisma.LibraryItemUncheckedCreateNestedManyWithoutMediaInput
   listItems?: Prisma.ListItemUncheckedCreateNestedManyWithoutMediaInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutMediaInput
 }
 
 export type MediaUpdateInput = {
@@ -311,6 +316,7 @@ export type MediaUpdateInput = {
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   libraryItems?: Prisma.LibraryItemUpdateManyWithoutMediaNestedInput
   listItems?: Prisma.ListItemUpdateManyWithoutMediaNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutMediaNestedInput
 }
 
 export type MediaUncheckedUpdateInput = {
@@ -322,6 +328,7 @@ export type MediaUncheckedUpdateInput = {
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   libraryItems?: Prisma.LibraryItemUncheckedUpdateManyWithoutMediaNestedInput
   listItems?: Prisma.ListItemUncheckedUpdateManyWithoutMediaNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutMediaNestedInput
 }
 
 export type MediaCreateManyInput = {
@@ -349,6 +356,11 @@ export type MediaUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type MediaNullableScalarRelationFilter = {
+  is?: Prisma.MediaWhereInput | null
+  isNot?: Prisma.MediaWhereInput | null
 }
 
 export type MediaTmdbIdMediaTypeCompoundUniqueInput = {
@@ -396,6 +408,22 @@ export type MediaScalarRelationFilter = {
   isNot?: Prisma.MediaWhereInput
 }
 
+export type MediaCreateNestedOneWithoutCommentsInput = {
+  create?: Prisma.XOR<Prisma.MediaCreateWithoutCommentsInput, Prisma.MediaUncheckedCreateWithoutCommentsInput>
+  connectOrCreate?: Prisma.MediaCreateOrConnectWithoutCommentsInput
+  connect?: Prisma.MediaWhereUniqueInput
+}
+
+export type MediaUpdateOneWithoutCommentsNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaCreateWithoutCommentsInput, Prisma.MediaUncheckedCreateWithoutCommentsInput>
+  connectOrCreate?: Prisma.MediaCreateOrConnectWithoutCommentsInput
+  upsert?: Prisma.MediaUpsertWithoutCommentsInput
+  disconnect?: Prisma.MediaWhereInput | boolean
+  delete?: Prisma.MediaWhereInput | boolean
+  connect?: Prisma.MediaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MediaUpdateToOneWithWhereWithoutCommentsInput, Prisma.MediaUpdateWithoutCommentsInput>, Prisma.MediaUncheckedUpdateWithoutCommentsInput>
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -436,6 +464,66 @@ export type MediaUpdateOneRequiredWithoutListItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MediaUpdateToOneWithWhereWithoutListItemsInput, Prisma.MediaUpdateWithoutListItemsInput>, Prisma.MediaUncheckedUpdateWithoutListItemsInput>
 }
 
+export type MediaCreateWithoutCommentsInput = {
+  id?: string
+  tmdbId: number
+  mediaType: $Enums.MediaType
+  title: string
+  posterPath?: string | null
+  releaseDate?: string | null
+  libraryItems?: Prisma.LibraryItemCreateNestedManyWithoutMediaInput
+  listItems?: Prisma.ListItemCreateNestedManyWithoutMediaInput
+}
+
+export type MediaUncheckedCreateWithoutCommentsInput = {
+  id?: string
+  tmdbId: number
+  mediaType: $Enums.MediaType
+  title: string
+  posterPath?: string | null
+  releaseDate?: string | null
+  libraryItems?: Prisma.LibraryItemUncheckedCreateNestedManyWithoutMediaInput
+  listItems?: Prisma.ListItemUncheckedCreateNestedManyWithoutMediaInput
+}
+
+export type MediaCreateOrConnectWithoutCommentsInput = {
+  where: Prisma.MediaWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaCreateWithoutCommentsInput, Prisma.MediaUncheckedCreateWithoutCommentsInput>
+}
+
+export type MediaUpsertWithoutCommentsInput = {
+  update: Prisma.XOR<Prisma.MediaUpdateWithoutCommentsInput, Prisma.MediaUncheckedUpdateWithoutCommentsInput>
+  create: Prisma.XOR<Prisma.MediaCreateWithoutCommentsInput, Prisma.MediaUncheckedCreateWithoutCommentsInput>
+  where?: Prisma.MediaWhereInput
+}
+
+export type MediaUpdateToOneWithWhereWithoutCommentsInput = {
+  where?: Prisma.MediaWhereInput
+  data: Prisma.XOR<Prisma.MediaUpdateWithoutCommentsInput, Prisma.MediaUncheckedUpdateWithoutCommentsInput>
+}
+
+export type MediaUpdateWithoutCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  mediaType?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  libraryItems?: Prisma.LibraryItemUpdateManyWithoutMediaNestedInput
+  listItems?: Prisma.ListItemUpdateManyWithoutMediaNestedInput
+}
+
+export type MediaUncheckedUpdateWithoutCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  mediaType?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  libraryItems?: Prisma.LibraryItemUncheckedUpdateManyWithoutMediaNestedInput
+  listItems?: Prisma.ListItemUncheckedUpdateManyWithoutMediaNestedInput
+}
+
 export type MediaCreateWithoutLibraryItemsInput = {
   id?: string
   tmdbId: number
@@ -444,6 +532,7 @@ export type MediaCreateWithoutLibraryItemsInput = {
   posterPath?: string | null
   releaseDate?: string | null
   listItems?: Prisma.ListItemCreateNestedManyWithoutMediaInput
+  comments?: Prisma.CommentCreateNestedManyWithoutMediaInput
 }
 
 export type MediaUncheckedCreateWithoutLibraryItemsInput = {
@@ -454,6 +543,7 @@ export type MediaUncheckedCreateWithoutLibraryItemsInput = {
   posterPath?: string | null
   releaseDate?: string | null
   listItems?: Prisma.ListItemUncheckedCreateNestedManyWithoutMediaInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutMediaInput
 }
 
 export type MediaCreateOrConnectWithoutLibraryItemsInput = {
@@ -480,6 +570,7 @@ export type MediaUpdateWithoutLibraryItemsInput = {
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listItems?: Prisma.ListItemUpdateManyWithoutMediaNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutMediaNestedInput
 }
 
 export type MediaUncheckedUpdateWithoutLibraryItemsInput = {
@@ -490,6 +581,7 @@ export type MediaUncheckedUpdateWithoutLibraryItemsInput = {
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   listItems?: Prisma.ListItemUncheckedUpdateManyWithoutMediaNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutMediaNestedInput
 }
 
 export type MediaCreateWithoutListItemsInput = {
@@ -500,6 +592,7 @@ export type MediaCreateWithoutListItemsInput = {
   posterPath?: string | null
   releaseDate?: string | null
   libraryItems?: Prisma.LibraryItemCreateNestedManyWithoutMediaInput
+  comments?: Prisma.CommentCreateNestedManyWithoutMediaInput
 }
 
 export type MediaUncheckedCreateWithoutListItemsInput = {
@@ -510,6 +603,7 @@ export type MediaUncheckedCreateWithoutListItemsInput = {
   posterPath?: string | null
   releaseDate?: string | null
   libraryItems?: Prisma.LibraryItemUncheckedCreateNestedManyWithoutMediaInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutMediaInput
 }
 
 export type MediaCreateOrConnectWithoutListItemsInput = {
@@ -536,6 +630,7 @@ export type MediaUpdateWithoutListItemsInput = {
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   libraryItems?: Prisma.LibraryItemUpdateManyWithoutMediaNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutMediaNestedInput
 }
 
 export type MediaUncheckedUpdateWithoutListItemsInput = {
@@ -546,6 +641,7 @@ export type MediaUncheckedUpdateWithoutListItemsInput = {
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   libraryItems?: Prisma.LibraryItemUncheckedUpdateManyWithoutMediaNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutMediaNestedInput
 }
 
 
@@ -556,11 +652,13 @@ export type MediaUncheckedUpdateWithoutListItemsInput = {
 export type MediaCountOutputType = {
   libraryItems: number
   listItems: number
+  comments: number
 }
 
 export type MediaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   libraryItems?: boolean | MediaCountOutputTypeCountLibraryItemsArgs
   listItems?: boolean | MediaCountOutputTypeCountListItemsArgs
+  comments?: boolean | MediaCountOutputTypeCountCommentsArgs
 }
 
 /**
@@ -587,6 +685,13 @@ export type MediaCountOutputTypeCountListItemsArgs<ExtArgs extends runtime.Types
   where?: Prisma.ListItemWhereInput
 }
 
+/**
+ * MediaCountOutputType without action
+ */
+export type MediaCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CommentWhereInput
+}
+
 
 export type MediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -597,6 +702,7 @@ export type MediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   releaseDate?: boolean
   libraryItems?: boolean | Prisma.Media$libraryItemsArgs<ExtArgs>
   listItems?: boolean | Prisma.Media$listItemsArgs<ExtArgs>
+  comments?: boolean | Prisma.Media$commentsArgs<ExtArgs>
   _count?: boolean | Prisma.MediaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["media"]>
 
@@ -631,6 +737,7 @@ export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type MediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   libraryItems?: boolean | Prisma.Media$libraryItemsArgs<ExtArgs>
   listItems?: boolean | Prisma.Media$listItemsArgs<ExtArgs>
+  comments?: boolean | Prisma.Media$commentsArgs<ExtArgs>
   _count?: boolean | Prisma.MediaCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MediaIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -641,6 +748,7 @@ export type $MediaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     libraryItems: Prisma.$LibraryItemPayload<ExtArgs>[]
     listItems: Prisma.$ListItemPayload<ExtArgs>[]
+    comments: Prisma.$CommentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1045,6 +1153,7 @@ export interface Prisma__MediaClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   libraryItems<T extends Prisma.Media$libraryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Media$libraryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LibraryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listItems<T extends Prisma.Media$listItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Media$listItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  comments<T extends Prisma.Media$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Media$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1518,6 +1627,30 @@ export type Media$listItemsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ListItemScalarFieldEnum | Prisma.ListItemScalarFieldEnum[]
+}
+
+/**
+ * Media.comments
+ */
+export type Media$commentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Comment
+   */
+  select?: Prisma.CommentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Comment
+   */
+  omit?: Prisma.CommentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CommentInclude<ExtArgs> | null
+  where?: Prisma.CommentWhereInput
+  orderBy?: Prisma.CommentOrderByWithRelationInput | Prisma.CommentOrderByWithRelationInput[]
+  cursor?: Prisma.CommentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CommentScalarFieldEnum | Prisma.CommentScalarFieldEnum[]
 }
 
 /**
