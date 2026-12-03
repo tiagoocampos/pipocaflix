@@ -19,6 +19,10 @@ export function PostCard({ post, onChanged }) {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
+  const [likes, setLikes] = useState(post._count.likes)
+  // a lista não diz se eu já curti, então o coração só é marcado depois do clique
+  const [liked, setLiked] = useState(false)
+  const [liking, setLiking] = useState(false)
 
   // o menu só aparece para o autor do post
   const isOwner = Boolean(user) && user.id === post.author.id
@@ -46,6 +50,20 @@ export function PostCard({ post, onChanged }) {
     }
     setDeleting(false)
     onChanged()
+  }
+
+  async function toggleLike() {
+    setLiking(true)
+    try {
+      const result = await postsService.like(post.id)
+      setLiked(result.liked)
+      setLikes(result.likes)
+    } catch (error) {
+      notifyPostError(error)
+      // post apagado por outra pessoa: atualiza a lista
+      if (error.response?.status === 404) onChanged()
+    }
+    setLiking(false)
   }
 
   return (
@@ -88,9 +106,18 @@ export function PostCard({ post, onChanged }) {
         />
       )}
 
-      {/* só informativo por enquanto */}
       <footer className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1.5"><Heart className="size-4" aria-hidden /> {post._count.likes}</span>
+        <Button
+          variant="ghost"
+          className={`-ml-2 h-11 px-2 ${liked ? 'text-primary hover:text-primary' : ''}`}
+          onClick={toggleLike}
+          disabled={!user || liking}
+          aria-label={`Curtir post (${likes} curtidas)`}
+          aria-pressed={liked}
+        >
+          <Heart className={liked ? 'fill-current' : ''} aria-hidden /> {likes}
+        </Button>
+        {/* comentários: só informativo por enquanto */}
         <span className="flex items-center gap-1.5"><MessageCircle className="size-4" aria-hidden /> {post._count.comments}</span>
       </footer>
 

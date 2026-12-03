@@ -162,4 +162,10 @@ export const postsRoutes = {
     const { data } = await api.delete(`/posts/${id}`)
     return data
   },
+
+  // curte ou descurte. Devolve { liked, likes, message }
+  async like(id) {
+    const { data } = await api.post(`/posts/${id}/like`)
+    return data
+  },
 }
