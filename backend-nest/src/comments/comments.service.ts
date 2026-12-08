@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 
@@ -71,6 +71,10 @@ export class CommentsService {
 
         if (!commentExists) {
             throw new NotFoundException('Comentário não encontrado')
+        }
+
+        if (commentExists.authorId !== userId) {
+            throw new ForbiddenException('Você só pode editar os seus próprios comentários')
         }
 
         return this.prisma.comment.update({

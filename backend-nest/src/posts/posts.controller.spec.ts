@@ -13,6 +13,10 @@ const prismaMock = {
     update: jest.fn(),
     delete: jest.fn(),
   },
+  like: {
+    findMany: jest.fn(),
+    findUnique: jest.fn(),
+  },
 };
 
 describe('PostsService unit tests', () => {
@@ -66,7 +70,7 @@ describe('PostsService unit tests', () => {
 
       const result = await sut.findAll();
 
-      expect(result).toStrictEqual([{ id: 'p1' }]);
+      expect(result).toStrictEqual([{ id: 'p1', likedByMe: false }]);
       const args = prismaMock.post.findMany.mock.calls[0][0];
       expect(args.orderBy).toStrictEqual({ createdAt: 'desc' });
     });
@@ -91,7 +95,14 @@ describe('PostsService unit tests', () => {
     it('should return the post', async () => {
       prismaMock.post.findUnique.mockResolvedValue({ id: 'p1' });
 
-      await expect(sut.findOne('p1')).resolves.toStrictEqual({ id: 'p1' });
+      await expect(sut.findOne('p1')).resolves.toStrictEqual({ id: 'p1', likedByMe: false });
+    });
+
+    it('should mark likedByMe when the logged user liked the post', async () => {
+      prismaMock.post.findUnique.mockResolvedValue({ id: 'p1' });
+      prismaMock.like.findUnique.mockResolvedValue({ postId: 'p1' });
+
+      await expect(sut.findOne('p1', 'user-1')).resolves.toStrictEqual({ id: 'p1', likedByMe: true });
     });
 
     it('should throw NotFoundException when the post does not exist', async () => {
