@@ -15,6 +15,7 @@ import Lists from '@/pages/Lists'
 import Login from '@/pages/Login'
 import MediaDetails from '@/pages/MediaDetails'
 import NotFound from '@/pages/NotFound'
+import PostDetails from '@/pages/PostDetails'
 import Profile from '@/pages/Profile'
 import Register from '@/pages/Register'
 import RouteError from '@/pages/RouteError'
@@ -83,6 +84,7 @@ const router = createBrowserRouter([
           { path: 'explorar', element: <Explore /> },
           { path: 'buscar', element: <Search /> },
           { path: 'comunidade', element: <Community /> },
+          { path: 'comunidade/:postId', element: <PostDetails /> },
           { path: 'filme/:tmdbId', element: <MediaDetails /> },
           { path: 'serie/:tmdbId', element: <MediaDetails /> },
           // volta do login com Google (fora do GuestOnly para não redirecionar antes de salvar o token)

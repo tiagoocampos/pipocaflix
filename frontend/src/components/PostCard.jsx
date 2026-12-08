@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Heart, MessageCircle, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -14,14 +15,15 @@ import { useAuth } from '@/context/AuthContext'
 import * as postsService from '@/services/postsService'
 import { getInitials, notifyPostError, timeAgo } from '@/utils/helpers'
 
-export function PostCard({ post, onChanged }) {
+export function PostCard({ post, onChanged, onDeleted = onChanged }) {
   const { user } = useAuth()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
-  const [likes, setLikes] = useState(post._count.likes)
-  // a lista não diz se eu já curti, então o coração só é marcado depois do clique
-  const [liked, setLiked] = useState(false)
+  // resposta do último clique; antes dele vale o que veio da API
+  const [likeResult, setLikeResult] = useState(null)
+  const likes = likeResult?.likes ?? post._count.likes
+  const liked = Boolean(user) && (likeResult?.liked ?? post.likedByMe)
   const [liking, setLiking] = useState(false)
 
   // o menu só aparece para o autor do post
@@ -44,20 +46,21 @@ export function PostCard({ post, onChanged }) {
     try {
       await postsService.remove(post.id)
       toast.success('Post excluído')
+      setDeleting(false)
+      onDeleted()
     } catch (error) {
       if (error.response?.status === 404) toast.error('Post não encontrado')
       else notifyPostError(error)
+      setDeleting(false)
+      onChanged()
     }
-    setDeleting(false)
-    onChanged()
   }
 
   async function toggleLike() {
     setLiking(true)
     try {
       const result = await postsService.like(post.id)
-      setLiked(result.liked)
-      setLikes(result.likes)
+      setLikeResult(result)
     } catch (error) {
       notifyPostError(error)
       // post apagado por outra pessoa: atualiza a lista
@@ -117,8 +120,11 @@ export function PostCard({ post, onChanged }) {
         >
           <Heart className={liked ? 'fill-current' : ''} aria-hidden /> {likes}
         </Button>
-        {/* comentários: só informativo por enquanto */}
-        <span className="flex items-center gap-1.5"><MessageCircle className="size-4" aria-hidden /> {post._count.comments}</span>
+        <Button asChild variant="ghost" className="h-11 px-2">
+          <Link to={`/comunidade/${post.id}`} aria-label={`Ver comentários (${post._count.comments})`}>
+            <MessageCircle aria-hidden /> {post._count.comments}
+          </Link>
+        </Button>
       </footer>
 
       {/* o conteúdo só existe enquanto aberto, assim o formulário sempre começa com os dados atuais */}

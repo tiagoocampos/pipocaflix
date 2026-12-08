@@ -99,6 +99,7 @@ export function notifyError(error, fallback) {
 }
 
 export const POST_MAX_LENGTH = 500
+export const COMMENT_MAX_LENGTH = 500
 
 // "agora", "há 5 min", "há 2 h", "há 3 dias"; depois de 7 dias mostra a data por extenso
 export function timeAgo(date) {

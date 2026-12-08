@@ -135,7 +135,7 @@ export const statsRoutes = {
   },
 }
 
-// ---------- Backend: posts da comunidade (criar, editar e excluir precisam do token) ----------
+// ---------- Backend: posts da comunidade (ler é público; o resto precisa do token) ----------
 export const postsRoutes = {
   async list() {
     const { data } = await api.get('/posts')
@@ -166,6 +166,25 @@ export const postsRoutes = {
   // curte ou descurte. Devolve { liked, likes, message }
   async like(id) {
     const { data } = await api.post(`/posts/${id}/like`)
+    return data
+  },
+}
+
+// ---------- Backend: comentários dos posts (comentar e editar precisam do token) ----------
+export const commentsRoutes = {
+  async list(postId) {
+    const { data } = await api.get('/comments', { params: { postId } })
+    return data
+  },
+
+  // data: { postId, content }
+  async create(data) {
+    const { data: comment } = await api.post('/comments', data)
+    return comment
+  },
+
+  async update(id, content) {
+    const { data } = await api.patch(`/comments/${id}`, { content })
     return data
   },
 }

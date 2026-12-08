@@ -18,7 +18,6 @@ export default function Community() {
   const { user } = useAuth()
   const [posts, setPosts] = useState(null) // null = carregando
   const [error, setError] = useState(null)
-  const [needsLogin, setNeedsLogin] = useState(false)
   const [reload, setReload] = useState(0)
 
   // busca os posts ao abrir a página e sempre que o número "reload" muda
@@ -27,10 +26,8 @@ export default function Community() {
       try {
         setPosts(await postsService.list())
         setError(null)
-        setNeedsLogin(false)
       } catch (err) {
-        if (err.response?.status === 401) setNeedsLogin(true)
-        else setError(err)
+        setError(err)
       }
     }
 
@@ -48,13 +45,6 @@ export default function Community() {
   }
 
   function renderPosts() {
-    if (needsLogin) {
-      return (
-        <EmptyState icon={MessagesSquare} title="Entre para ver a comunidade" description="Faça login para ler e publicar posts.">
-          <Button asChild className="h-11 px-6"><Link to="/entrar">Entrar</Link></Button>
-        </EmptyState>
-      )
-    }
     if (error) return <ErrorState error={error} onRetry={retry} title="Não foi possível carregar os posts" />
     if (posts === null) {
       return (
