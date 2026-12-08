@@ -26,8 +26,8 @@ export class PostsService {
   }
 
   // lista todos os posts, do mais novo para o mais antigo
-  async findAll() {
-    return this.prisma.post.findMany({
+  async findAll(userId?: string) {
+    const posts = await this.prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -44,9 +44,26 @@ export class PostsService {
         },
       },
     });
+
+    let likedPosts: string[] = [];
+
+    if (userId) {
+      const myLikes = await this.prisma.like.findMany({
+        where: {
+          authorId: userId,
+          postId: { in: posts.map(post => post.id) }
+        }, select: { postId: true }
+      })
+      likedPosts = myLikes.map((like) => like.postId);
+    }
+
+    return posts.map((post) => ({
+      ...post,
+      likedByMe: likedPosts.includes(post.id),
+    }));
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, userId?: string) {
     const post = await this.prisma.post.findUnique({
       where: { id },
       select: {
@@ -63,7 +80,17 @@ export class PostsService {
       throw new NotFoundException('Post não encontrado');
     }
 
-    return post;
+    let likedByMe = false;
+
+    if (userId) {
+      const like = await this.prisma.like.findUnique({
+        where: { postId_authorId: { postId: id, authorId: userId } },
+      })
+
+      likedByMe = like !== null;
+    }
+
+    return { ...post, likedByMe };
   }
 
   async update(userId: string, id: string, updatePostDto: UpdatePostDto) {
