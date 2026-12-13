@@ -1,10 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, DefaultValuePipe, ParseIntPipe } from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { OptionalJwtAuthGuard } from 'src/auth/optional-jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 
 @Controller('posts')
 export class PostsController {
@@ -16,6 +16,17 @@ export class PostsController {
   @Get()
   findAll(@CurrentUser('userId') userId?: string) {
     return this.postsService.findAll(userId);
+  }
+
+  // feed precisa ficar ANTES de ':id', senão "feed" seria tratado como id
+  @UseGuards(JwtAuthGuard)
+  @Get('feed')
+  getFeed(
+    @CurrentUser('userId') userId: string,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
+    return this.postsService.getFeed(userId, page, limit);
   }
 
   @UseGuards(OptionalJwtAuthGuard)

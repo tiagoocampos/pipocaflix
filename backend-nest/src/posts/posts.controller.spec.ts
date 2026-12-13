@@ -2,6 +2,12 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PostsService } from './posts.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PostsController } from './posts.controller';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
+
+// o UpdatePostDto usa @nestjs/mapped-types (ESM), que o Jest não consegue carregar
+jest.mock('./dto/update-post.dto', () => ({ UpdatePostDto: class {} }));
 
 // "Prisma falso": cada função é um espião que a gente controla
 const prismaMock = {
@@ -164,5 +170,35 @@ describe('PostsService unit tests', () => {
       await expect(sut.remove('outro-user', 'p1')).rejects.toThrow(NotFoundException);
       expect(prismaMock.post.delete).not.toHaveBeenCalled();
     });
+  });
+});
+describe('PostsController', () => {
+  let controller: PostsController;
+
+  const postsServiceMock = { getFeed: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [PostsController],
+      providers: [{ provide: PostsService, useValue: postsServiceMock }],
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(OptionalJwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
+
+    controller = module.get<PostsController>(PostsController);
+  });
+
+  it('feed should call postsService.getFeed with userId, page and limit', async () => {
+    postsServiceMock.getFeed.mockResolvedValue({ items: [], page: 2, limit: 5, total: 0 });
+
+    const result = await controller.getFeed('user-1', 2, 5);
+
+    expect(postsServiceMock.getFeed).toHaveBeenCalledWith('user-1', 2, 5);
+    expect(result).toStrictEqual({ items: [], page: 2, limit: 5, total: 0 });
   });
 });
