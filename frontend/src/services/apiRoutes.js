@@ -29,6 +29,24 @@ export const authRoutes = {
   },
 }
 
+// ---------- Backend: perfis públicos e seguidores ----------
+export const usersRoutes = {
+  // público; com token, a resposta inclui isFollowing
+  async get(id) {
+    const { data } = await api.get(`/users/${id}`)
+    return data
+  },
+}
+
+// precisa do token
+export const followsRoutes = {
+  // segue ou deixa de seguir. Devolve { following, followersCount }
+  async toggle(userId) {
+    const { data } = await api.post(`/follows/${userId}`)
+    return data
+  },
+}
+
 // ---------- Backend: proxy do TMDB ----------
 export const tmdbRoutes = {
   async trending() {
@@ -185,6 +203,11 @@ export const commentsRoutes = {
 
   async update(id, content) {
     const { data } = await api.patch(`/comments/${id}`, { content })
+    return data
+  },
+
+  async remove(id) {
+    const { data } = await api.delete(`/comments/${id}`)
     return data
   },
 }

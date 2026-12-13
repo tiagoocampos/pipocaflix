@@ -49,7 +49,7 @@ export class UsersService {
   }
 
 
-  async findOne(id: string) {
+  async getMyProfile(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
       select: {
@@ -57,7 +57,15 @@ export class UsersService {
         name: true,
         email: true,
         avatarUrl: true,
-        createdAt: true
+        createdAt: true,
+        _count: {
+          select: {
+            posts: true,
+            followers: true,
+            following: true,
+          }
+
+        }
       }
     })
 
@@ -67,6 +75,116 @@ export class UsersService {
 
     return user;
 
+  }
+
+  async getPublicProfile(userId: string, viewerId?: string) {
+
+
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        avatarUrl: true,
+        createdAt: true,
+        _count: {
+          select: {
+            posts: true,
+            followers: true,
+            following: true,
+          }
+
+        }
+      }
+    })
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado')
+    }
+
+    let isFollowing = false
+
+    if (viewerId) {
+      const follow = await this.prisma.follow.findUnique({
+        where: {
+          followerId_followingId: {
+            followerId: viewerId,
+            followingId: userId
+          }
+        }
+      })
+
+      isFollowing = follow !== null
+    }
+
+
+
+
+    return { ...user, isFollowing };
+  }
+
+  async getFollowers(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId
+      }
+    })
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado')
+    }
+
+    const followers = await this.prisma.follow.findMany({
+      where: {
+        followingId: userId
+      },
+      select: {
+        follower: {
+          select: {
+            id: true,
+            name: true,
+            avatarUrl: true,
+          }
+        }
+      }
+
+    })
+
+
+    return followers.map(f => f.follower)
+
+  }
+
+  async getFollowing(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId
+      }
+    })
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado')
+    }
+
+    const following = await this.prisma.follow.findMany({
+      where: {
+        followerId: userId
+      },
+      select: {
+        following: {
+          select: {
+            id: true,
+            name: true,
+            avatarUrl: true,
+          }
+        }
+      }
+
+    })
+
+
+    return following.map(f => f.following)
   }
 
 }

@@ -124,3 +124,8 @@ export function notifyPostError(error) {
   if (Array.isArray(message)) toast.error(message.join(', '))
   else toast.error(getErrorMessage(error))
 }
+
+// Link do perfil de alguém: o próprio usuário vai para /perfil
+export function profilePath(currentUser, userId) {
+  return currentUser?.id === userId ? '/perfil' : `/usuarios/${userId}`
+}

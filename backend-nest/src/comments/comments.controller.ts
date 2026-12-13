@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { CommentsService } from './comments.service';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import { CreateCommentDto } from './dto/create-comment.dto';
@@ -28,6 +28,15 @@ export class CommentsController {
     @Body() dto: UpdateCommentDto,
   ) {
     return this.commentsService.editComment(commentId, userId, dto.content);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':commentId')
+  deleteComment(
+    @CurrentUser('userId') userId: string,
+    @Param('commentId') commentId: string
+  ) {
+    return this.commentsService.deleteComment(commentId, userId)
   }
 
 

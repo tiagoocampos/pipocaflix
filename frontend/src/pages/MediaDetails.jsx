@@ -85,7 +85,7 @@ function LibraryPanel({ media }) {
   }
 
   return (
-    <section aria-labelledby="library-heading" className="grid gap-5 rounded-xl border border-border bg-card p-5">
+    <section aria-labelledby="library-heading" className="grid content-start gap-5 self-start rounded-xl border border-border bg-card p-5">
       <h2 id="library-heading" className="text-lg font-semibold">Minha biblioteca</h2>
 
       {!user ? (

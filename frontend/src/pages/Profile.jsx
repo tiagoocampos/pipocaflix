@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ErrorState'
 import { PageContainer } from '@/components/PageContainer'
 import { PageHeader } from '@/components/PageHeader'
+import { ProfileCounts } from '@/components/ProfileCounts'
 import { useAuth } from '@/context/AuthContext'
 import * as statsService from '@/services/statsService'
 import { formatDate, getInitials, STATUSES, useDocumentTitle } from '@/utils/helpers'
@@ -60,6 +61,7 @@ export default function Profile() {
           <p className="truncate text-xl font-semibold">{user.name}</p>
           <p className="truncate text-muted-foreground">{user.email}</p>
           {user.createdAt && <p className="text-sm text-muted-foreground">Membro desde {formatDate(user.createdAt)}</p>}
+          <ProfileCounts counts={user._count} />
         </div>
       </section>
 

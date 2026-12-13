@@ -4,6 +4,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
+import { OptionalJwtAuthGuard } from 'src/auth/optional-jwt-auth.guard';
 
 @Controller('users')
 export class UsersController {
@@ -17,8 +18,23 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Get('me')
   findMe(@CurrentUser('userId') userId: string) {
-    return this.usersService.findOne(userId);
+    return this.usersService.getMyProfile(userId);
   }
 
+  @UseGuards(OptionalJwtAuthGuard)
+  @Get(':id')
+  getProfile(@Param('id') id: string, @CurrentUser('userId') viewerId?: string) {
+    return this.usersService.getPublicProfile(id, viewerId);
+  }
+
+  @Get(':id/followers')
+  getFollowers(@Param('id') id: string) {
+    return this.usersService.getFollowers(id);
+  }
+
+  @Get(':id/following')
+  getFollowing(@Param('id') id: string) {
+    return this.usersService.getFollowing(id);
+  }
 
 }

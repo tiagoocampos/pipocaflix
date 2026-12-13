@@ -90,4 +90,28 @@ export class CommentsService {
             }
         })
     }
+
+    async deleteComment(commentId: string, userId: string) {
+        const commentExists = await this.prisma.comment.findUnique({
+            where: {
+                id: commentId
+            }
+        })
+
+        if (!commentExists) {
+            throw new NotFoundException('Comentário não encontrado')
+        }
+
+        if (commentExists.authorId !== userId) {
+            throw new ForbiddenException('Ação não permitida')
+        }
+
+        await this.prisma.comment.delete({
+            where: {
+                id: commentId
+            }
+        })
+
+        return { message: 'Comentário deletado com sucesso' }
+    }
 }

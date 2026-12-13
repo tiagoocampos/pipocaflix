@@ -13,7 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { PostForm } from '@/components/PostForm'
 import { useAuth } from '@/context/AuthContext'
 import * as postsService from '@/services/postsService'
-import { getInitials, notifyPostError, timeAgo } from '@/utils/helpers'
+import { getInitials, notifyPostError, profilePath, timeAgo } from '@/utils/helpers'
 
 export function PostCard({ post, onChanged, onDeleted = onChanged }) {
   const { user } = useAuth()
@@ -77,7 +77,7 @@ export function PostCard({ post, onChanged, onDeleted = onChanged }) {
           <AvatarFallback className="bg-primary font-medium text-primary-foreground">{getInitials(post.author.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{post.author.name}</p>
+          <Link to={profilePath(user, post.author.id)} className="block truncate text-sm font-medium hover:underline">{post.author.name}</Link>
           <p className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</p>
         </div>
 

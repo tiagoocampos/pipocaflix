@@ -10,9 +10,10 @@ import { ListsModule } from './lists/lists.module';
 import { StatsModule } from './stats/stats.module';
 import { PostsModule } from './posts/posts.module';
 import { CommentsModule } from './comments/comments.module';
+import { FollowsModule } from './follows/follows.module';
 
 @Module({
-  imports: [UsersModule, PrismaModule, AuthModule, TmdbModule, LibraryModule, ListsModule, StatsModule, PostsModule, CommentsModule],
+  imports: [UsersModule, PrismaModule, AuthModule, TmdbModule, LibraryModule, ListsModule, StatsModule, PostsModule, CommentsModule, FollowsModule],
   controllers: [AppController],
   providers: [AppService],
 })

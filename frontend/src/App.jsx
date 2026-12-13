@@ -20,6 +20,7 @@ import Profile from '@/pages/Profile'
 import Register from '@/pages/Register'
 import RouteError from '@/pages/RouteError'
 import Search from '@/pages/Search'
+import UserProfile from '@/pages/UserProfile'
 
 // Raiz do app: o AuthProvider fica aqui dentro do roteador porque usa o useNavigate
 function Root() {
@@ -85,6 +86,7 @@ const router = createBrowserRouter([
           { path: 'buscar', element: <Search /> },
           { path: 'comunidade', element: <Community /> },
           { path: 'comunidade/:postId', element: <PostDetails /> },
+          { path: 'usuarios/:userId', element: <UserProfile /> },
           { path: 'filme/:tmdbId', element: <MediaDetails /> },
           { path: 'serie/:tmdbId', element: <MediaDetails /> },
           // volta do login com Google (fora do GuestOnly para não redirecionar antes de salvar o token)
