@@ -3,7 +3,7 @@ import { TmdbService } from './tmdb.service';
 
 @Controller('tmdb')
 export class TmdbController {
-  constructor(private readonly tmdbService: TmdbService) {}
+  constructor(private readonly tmdbService: TmdbService) { }
 
   @Get('trending')
   getTrending() {
@@ -32,5 +32,23 @@ export class TmdbController {
     @Query('page') page: string,
   ) {
     return this.tmdbService.getList(type, sort, page);
+  }
+
+  @Get('genres/:type')
+  getGenres(@Param('type') type: string) {
+    return this.tmdbService.getGenres(type);
+  }
+
+  @Get('discover/:type')
+  discover(
+    @Param('type') type: string,
+    @Query('genre') genre: string,
+    @Query('sort') sort: string,
+    @Query('page') page: string,
+  ) {
+
+
+    return this.tmdbService.discover(type, genre, sort, page);
+
   }
 }
