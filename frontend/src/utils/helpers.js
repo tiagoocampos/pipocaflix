@@ -45,10 +45,9 @@ export function useDocumentTitle(title) {
 // Devolve sempre um texto de erro para mostrar ao usuário
 export function getErrorMessage(error, fallback = 'Algo deu errado. Tente novamente.') {
   if (error?.isAxiosError) {
-    // sem resposta = a API está fora do ar
-    if (!error.response) {
-      return `Não foi possível conectar ao servidor. Verifique se a API está rodando em ${import.meta.env.VITE_API_URL}`
-    }
+    // sem resposta = sem internet ou servidor fora do ar
+    if (!error.response) return 'Sem conexão. Verifique sua internet e tente de novo.'
+    if (error.response.status >= 500) return 'Algo deu errado do nosso lado. Tente novamente em instantes.'
     const message = error.response.data?.message
     // o backend pode mandar a mensagem como texto ou como lista
     if (Array.isArray(message)) return message.join(' ')
@@ -128,4 +127,23 @@ export function notifyPostError(error) {
 // Link do perfil de alguém: o próprio usuário vai para /perfil
 export function profilePath(currentUser, userId) {
   return currentUser?.id === userId ? '/perfil' : `/usuarios/${userId}`
+}
+
+// Só aceita caminhos internos (começam com "/" mas não com "//") para não redirecionar para outro site
+export function safeNext(value) {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : null
+}
+
+// Para onde voltar depois do login: ?next=/caminho ou, em links antigos, o state.from
+export function getNextPath(location) {
+  const fromQuery = safeNext(new URLSearchParams(location.search).get('next'))
+  if (fromQuery) return fromQuery
+  const from = location.state?.from
+  return safeNext(from ? `${from.pathname}${from.search ?? ''}` : null) ?? '/'
+}
+
+// Endereço do login que volta para `next` depois de entrar
+export function loginPath(next) {
+  const safe = safeNext(next)
+  return safe && safe !== '/' ? `/entrar?next=${encodeURIComponent(safe)}` : '/entrar'
 }

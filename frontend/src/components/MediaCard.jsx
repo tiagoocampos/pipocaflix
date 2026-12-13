@@ -24,7 +24,7 @@ export function MediaCard({ media, item, onToggleFavorite, actions }) {
         />
         <div className="mt-2 space-y-1">
           <h3 className="line-clamp-2 text-sm leading-snug font-medium">{media.title}</h3>
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             <span>{MEDIA_TYPE_LABEL[media.mediaType]}</span>
             {getYear(media.releaseDate) && <span>{getYear(media.releaseDate)}</span>}
             {item?.rating ? (

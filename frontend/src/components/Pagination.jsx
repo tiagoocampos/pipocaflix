@@ -29,6 +29,9 @@ export function Pagination({ page, totalPages, onPageChange, loading }) {
 
   return (
     <nav aria-label="Paginação" className="mt-8 flex flex-wrap justify-center gap-2">
+      <Button variant="outline" className="h-11" disabled={page === 1 || loading} onClick={() => onPageChange(1)}>
+        Primeira
+      </Button>
       <Button variant="outline" className="h-11" disabled={page === 1 || loading} onClick={() => onPageChange(page - 1)}>
         Anterior
       </Button>
@@ -48,6 +51,9 @@ export function Pagination({ page, totalPages, onPageChange, loading }) {
 
       <Button variant="outline" className="h-11" disabled={page === totalPages || loading} onClick={() => onPageChange(page + 1)}>
         Próxima
+      </Button>
+      <Button variant="outline" className="h-11" disabled={page === totalPages || loading} onClick={() => onPageChange(totalPages)}>
+        Última
       </Button>
     </nav>
   )

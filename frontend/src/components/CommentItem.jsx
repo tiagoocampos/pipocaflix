@@ -54,7 +54,7 @@ export function CommentItem({ comment, onChanged }) {
         </Avatar>
         <div className="min-w-0 flex-1">
           <Link to={profilePath(user, comment.author.id)} className="block truncate text-sm font-medium hover:underline">{comment.author.name}</Link>
-          <p className="text-xs text-muted-foreground">{timeAgo(comment.createdAt)}</p>
+          <p className="text-sm text-muted-foreground">{timeAgo(comment.createdAt)}</p>
         </div>
         {isOwner && !editing && (
           <>

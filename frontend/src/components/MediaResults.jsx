@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { SearchX } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
@@ -18,7 +20,13 @@ export function MediaResults({ items, loading, error, onRetry, emptyTitle = 'Nad
       </MediaGrid>
     )
   }
-  if (items.length === 0) return <EmptyState icon={SearchX} title={emptyTitle} description={emptyDescription} />
+  if (items.length === 0) {
+    return (
+      <EmptyState icon={SearchX} title={emptyTitle} description={emptyDescription}>
+        <Button asChild className="h-11 px-6"><Link to="/explorar">Explorar títulos</Link></Button>
+      </EmptyState>
+    )
+  }
   return (
     <MediaGrid>
       {items.map((media) => (

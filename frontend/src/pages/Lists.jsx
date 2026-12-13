@@ -22,7 +22,7 @@ function PosterCollage({ items }) {
     <div className="grid aspect-[16/9] grid-cols-4 gap-1 overflow-hidden rounded-lg bg-muted" aria-hidden>
       {posters.map(({ media }) =>
         media.posterPath ? (
-          <img key={media.id} src={imageUrl(media.posterPath, 'w185')} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          <img key={media.id} src={imageUrl(media.posterPath, 'w185')} width="185" height="278" alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         ) : (
           <div key={media.id} className="bg-card" />
         ),
@@ -44,16 +44,21 @@ export default function Lists() {
 
   // carrega as listas quando a página abre e depois de cada alteração
   useEffect(() => {
+    let ignore = false
 
     async function loadData() {
       try {
-        setLists(await listsService.list())
+        const data = await listsService.list()
+        if (!ignore) setLists(data)
       } catch (error) {
-        setError(error)
+        if (!ignore) setError(error)
       }
     }
 
     loadData()
+    return () => {
+      ignore = true
+    }
   }, [reload])
 
   function openDialog(next) {

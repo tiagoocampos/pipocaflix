@@ -20,7 +20,7 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordFocused, setPasswordFocused] = useState(false) // a checklist só aparece ao focar na senha
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
@@ -32,8 +32,6 @@ export default function Register() {
     if (!email.trim()) found.email = 'Informe seu e-mail'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) found.email = 'Informe um e-mail válido'
     if (!PASSWORD_RULES.every((rule) => rule.test(password))) found.password = 'A senha não atende aos requisitos'
-    if (!confirmPassword) found.confirmPassword = 'Confirme sua senha'
-    else if (confirmPassword !== password) found.confirmPassword = 'As senhas não conferem'
     return found
   }
 
@@ -66,7 +64,7 @@ export default function Register() {
       } else if (error.config?.url?.includes('/auth/login')) {
         // a conta foi criada, mas o login automático falhou: vai para o login com o e-mail preenchido
         toast.info('Conta criada. Entre para continuar.')
-        navigate('/entrar', { state: { ...location.state, email: email.trim() } })
+        navigate(`/entrar${location.search}`, { state: { ...location.state, email: email.trim() } })
       } else {
         toast.error(getErrorMessage(error, 'Não foi possível criar a conta.'))
       }
@@ -116,25 +114,12 @@ export default function Register() {
             autoComplete="new-password"
             value={password}
             onChange={(event) => change('password', setPassword, event.target.value)}
+            onFocus={() => setPasswordFocused(true)}
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? 'password-error' : undefined}
           />
+          {(passwordFocused || errors.password) && <PasswordChecklist password={password} />}
           {errors.password && <p id="password-error" role="alert" className="text-sm text-destructive">{errors.password}</p>}
-        </div>
-        <PasswordChecklist password={password} />
-        <div className="grid gap-2">
-          <Label htmlFor="confirmPassword">Confirmar senha</Label>
-          <PasswordInput
-            id="confirmPassword"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(event) => change('confirmPassword', setConfirmPassword, event.target.value)}
-            aria-invalid={Boolean(errors.confirmPassword)}
-            aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
-          />
-          {errors.confirmPassword && (
-            <p id="confirmPassword-error" role="alert" className="text-sm text-destructive">{errors.confirmPassword}</p>
-          )}
         </div>
         <Button type="submit" className="h-11 text-base" disabled={submitting}>
           {submitting && <Loader2 className="animate-spin" />}
@@ -142,7 +127,7 @@ export default function Register() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Já tem conta?{' '}
-          <Link to="/entrar" state={location.state} className="text-primary hover:underline">Entrar</Link>
+          <Link to={`/entrar${location.search}`} state={location.state} className="text-primary hover:underline">Entrar</Link>
         </p>
       </form>
     </AuthShell>

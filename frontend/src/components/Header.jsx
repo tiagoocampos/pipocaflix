@@ -1,21 +1,26 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LogOut, User } from 'lucide-react'
+import { Bell, ListVideo, LogOut, User } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { ComingSoon } from '@/components/ComingSoon'
 import { Logo } from '@/components/Logo'
 import { SearchForm } from '@/components/SearchForm'
 import { useAuth } from '@/context/AuthContext'
 import { cn, getInitials } from '@/utils/helpers'
 
-const LINKS = [
-  { to: '/', label: 'Descobrir', end: true },
+// visitantes e logados veem Início, Explorar e Comunidade; Biblioteca e Listas só para quem entrou
+const PUBLIC_LINKS = [
+  { to: '/', label: 'Início', end: true },
+  { to: '/explorar', label: 'Explorar' },
+  { to: '/comunidade', label: 'Comunidade' },
+]
+const MEMBER_LINKS = [
   { to: '/biblioteca', label: 'Biblioteca' },
   { to: '/listas', label: 'Listas' },
-  { to: '/comunidade', label: 'Comunidade' },
 ]
 
 export function Header() {
@@ -27,7 +32,7 @@ export function Header() {
           <Logo />
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
-          {LINKS.map(({ to, label, end }) => (
+          {(user ? [...PUBLIC_LINKS, ...MEMBER_LINKS] : PUBLIC_LINKS).map(({ to, label, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -41,6 +46,23 @@ export function Header() {
           ))}
         </nav>
         <SearchForm className="ml-auto min-w-0 flex-1 md:max-w-sm" />
+
+        {/* notificações (logado): ainda sem backend */}
+        {user && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="hidden size-11 shrink-0 rounded-full sm:inline-flex" aria-label="Notificações">
+                <Bell />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <div className="flex flex-col items-center gap-2 p-4 text-center text-sm">
+                <p>Notificações em breve</p>
+                <ComingSoon />
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
 
         {/* menu do usuário (logado) */}
         {user && (
@@ -58,11 +80,14 @@ export function Header() {
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel className="font-normal">
                 <p className="truncate text-sm font-medium text-foreground">{user.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                <p className="truncate text-sm text-muted-foreground">{user.email}</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild className="min-h-11">
                 <Link to="/perfil"><User /> Perfil</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="min-h-11">
+                <Link to="/listas"><ListVideo /> Minhas listas</Link>
               </DropdownMenuItem>
               <DropdownMenuItem className="min-h-11" onSelect={logout}>
                 <LogOut /> Sair

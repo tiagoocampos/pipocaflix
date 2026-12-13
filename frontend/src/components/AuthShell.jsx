@@ -1,5 +1,11 @@
 import { Logo } from '@/components/Logo'
-import { STATUSES } from '@/utils/helpers'
+import { Bookmark, MessagesSquare, Tv } from 'lucide-react'
+
+const BENEFITS = [
+  { label: 'Organize sua biblioteca', icon: Bookmark },
+  { label: 'Descubra onde assistir', icon: Tv },
+  { label: 'Compartilhe com a comunidade', icon: MessagesSquare },
+]
 
 // Duas colunas no desktop (marca + formulário); uma coluna no mobile
 export function AuthShell({ title, description, children }) {
@@ -9,8 +15,8 @@ export function AuthShell({ title, description, children }) {
         <Logo className="text-4xl" />
         <p className="mt-4 text-lg text-muted-foreground">Seus filmes e séries, organizados.</p>
         <ul className="mt-8 grid gap-4">
-          {STATUSES.map(({ value, label, icon: Icon }) => (
-            <li key={value} className="flex items-center gap-3">
+          {BENEFITS.map(({ label, icon: Icon }) => (
+            <li key={label} className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <Icon className="size-5" aria-hidden />
               </span>

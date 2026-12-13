@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AuthShell } from '@/components/AuthShell'
+import { ComingSoon } from '@/components/ComingSoon'
 import { GoogleLoginButton, OrDivider } from '@/components/GoogleLoginButton'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Button } from '@/components/ui/button'
@@ -79,7 +80,10 @@ export default function Login() {
           {errors.email && <p id="email-error" role="alert" className="text-sm text-destructive">{errors.email}</p>}
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="password">Senha</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="password">Senha</Label>
+            <span className="flex items-center gap-2 text-sm text-muted-foreground">Esqueci minha senha <ComingSoon /></span>
+          </div>
           <PasswordInput
             id="password"
             autoComplete="current-password"
@@ -99,7 +103,7 @@ export default function Login() {
         </Button>
         <p className="text-center text-sm text-muted-foreground">
           Ainda não tem conta?{' '}
-          <Link to="/cadastrar" state={location.state} className="text-primary hover:underline">Criar conta</Link>
+          <Link to={`/cadastrar${location.search}`} state={location.state} className="text-primary hover:underline">Criar conta</Link>
         </p>
       </form>
     </AuthShell>

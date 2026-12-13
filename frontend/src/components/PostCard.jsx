@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Heart, MessageCircle, MoreVertical, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -13,10 +13,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { PostForm } from '@/components/PostForm'
 import { useAuth } from '@/context/AuthContext'
 import * as postsService from '@/services/postsService'
-import { getInitials, notifyPostError, profilePath, timeAgo } from '@/utils/helpers'
+import { getInitials, loginPath, notifyPostError, profilePath, timeAgo } from '@/utils/helpers'
 
-export function PostCard({ post, onChanged, onDeleted = onChanged }) {
+export function PostCard({ post, onChanged, onDeleted = onChanged, linkToPost = true }) {
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
@@ -57,11 +59,21 @@ export function PostCard({ post, onChanged, onDeleted = onChanged }) {
   }
 
   async function toggleLike() {
+    // visitante: avisa e oferece o login (voltando para esta página depois)
+    if (!user) {
+      toast('Entre para curtir', {
+        action: { label: 'Entrar', onClick: () => navigate(loginPath(location.pathname + location.search)) },
+      })
+      return
+    }
+    // atualização otimista: muda na hora e desfaz se a API falhar
+    const before = likeResult
+    setLikeResult({ liked: !liked, likes: likes + (liked ? -1 : 1) })
     setLiking(true)
     try {
-      const result = await postsService.like(post.id)
-      setLikeResult(result)
+      setLikeResult(await postsService.like(post.id))
     } catch (error) {
+      setLikeResult(before)
       notifyPostError(error)
       // post apagado por outra pessoa: atualiza a lista
       if (error.response?.status === 404) onChanged()
@@ -69,16 +81,24 @@ export function PostCard({ post, onChanged, onDeleted = onChanged }) {
     setLiking(false)
   }
 
+  // clicar no texto ou na imagem abre o post (sem atrapalhar quem está selecionando texto)
+  function openPost() {
+    if (!linkToPost || window.getSelection()?.toString()) return
+    navigate(`/comunidade/${post.id}`)
+  }
+
   return (
     <article className="rounded-xl border border-border bg-card p-4">
       <header className="flex items-center gap-3">
-        <Avatar>
-          <AvatarImage src={post.author.avatarUrl ?? undefined} alt="" referrerPolicy="no-referrer" />
-          <AvatarFallback className="bg-primary font-medium text-primary-foreground">{getInitials(post.author.name)}</AvatarFallback>
-        </Avatar>
+        <Link to={profilePath(user, post.author.id)} aria-label={`Perfil de ${post.author.name}`}>
+          <Avatar>
+            <AvatarImage src={post.author.avatarUrl ?? undefined} alt="" referrerPolicy="no-referrer" />
+            <AvatarFallback className="bg-primary font-medium text-primary-foreground">{getInitials(post.author.name)}</AvatarFallback>
+          </Avatar>
+        </Link>
         <div className="min-w-0 flex-1">
           <Link to={profilePath(user, post.author.id)} className="block truncate text-sm font-medium hover:underline">{post.author.name}</Link>
-          <p className="text-xs text-muted-foreground">{timeAgo(post.createdAt)}</p>
+          <p className="text-sm text-muted-foreground">{timeAgo(post.createdAt)}</p>
         </div>
 
         {isOwner && (
@@ -96,29 +116,32 @@ export function PostCard({ post, onChanged, onDeleted = onChanged }) {
         )}
       </header>
 
-      <p className="mt-3 text-sm break-words whitespace-pre-wrap">{post.content}</p>
+      {/* o corpo inteiro abre o post; os botões e links ficam fora dele */}
+      <div onClick={openPost} className={linkToPost ? 'cursor-pointer' : undefined}>
+        <p className="mt-3 text-sm break-words whitespace-pre-wrap">{post.content}</p>
 
-      {post.imageUrl && !imageFailed && (
-        <img
-          src={post.imageUrl}
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
-          className="mt-3 max-h-96 w-full rounded-lg object-cover"
-        />
-      )}
+        {post.imageUrl && !imageFailed && (
+          <img
+            src={post.imageUrl}
+            alt={`Imagem do post de ${post.author.name}`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setImageFailed(true)}
+            className="mt-3 max-h-96 w-full rounded-lg object-cover"
+          />
+        )}
+      </div>
 
       <footer className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
         <Button
           variant="ghost"
           className={`-ml-2 h-11 px-2 ${liked ? 'text-primary hover:text-primary' : ''}`}
           onClick={toggleLike}
-          disabled={!user || liking}
-          aria-label={`Curtir post (${likes} curtidas)`}
+          disabled={liking}
+          aria-label={`${liked ? 'Descurtir' : 'Curtir'} post (${likes} curtidas)`}
           aria-pressed={liked}
         >
-          <Heart className={liked ? 'fill-current' : ''} aria-hidden /> {likes}
+          <Heart className={liked ? 'fill-primary text-primary' : ''} aria-hidden /> {likes}
         </Button>
         <Button asChild variant="ghost" className="h-11 px-2">
           <Link to={`/comunidade/${post.id}`} aria-label={`Ver comentários (${post._count.comments})`}>

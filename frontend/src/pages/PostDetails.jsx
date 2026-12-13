@@ -70,7 +70,9 @@ export default function PostDetails() {
   }
 
   function renderContent() {
-    if (error?.response?.status === 404) return <EmptyState icon={MessagesSquare} title="Post não encontrado" />
+    if (error?.response?.status === 404) return <EmptyState icon={MessagesSquare} title="Post não encontrado">
+      <Button asChild className="h-11 px-6"><Link to="/comunidade">Voltar à Comunidade</Link></Button>
+    </EmptyState>
     if (error) return <ErrorState error={error} onRetry={retry} title="Não foi possível carregar o post" />
     // espera a sessão para o menu e o formulário aparecerem certos
     if (data === null || loading) return <Skeleton className="h-40 w-full" />
@@ -79,6 +81,7 @@ export default function PostDetails() {
     return (
       <>
         <PostCard
+          linkToPost={false}
           post={{ ...post, _count: { ...post._count, comments: comments.length } }}
           onChanged={reloadData}
           onDeleted={() => navigate('/comunidade', { replace: true })}

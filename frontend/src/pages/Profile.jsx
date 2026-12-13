@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { LogOut, Star, Trash2 } from 'lucide-react'
+import { KeyRound, LogOut, Star, Trash2 } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ChangePasswordDialog } from '@/components/ChangePasswordDialog'
+import { ComingSoon } from '@/components/ComingSoon'
 import { ErrorState } from '@/components/ErrorState'
 import { PageContainer } from '@/components/PageContainer'
 import { PageHeader } from '@/components/PageHeader'
+import { ProfileActivity } from '@/components/ProfileActivity'
 import { ProfileCounts } from '@/components/ProfileCounts'
 import { useAuth } from '@/context/AuthContext'
 import * as statsService from '@/services/statsService'
@@ -29,19 +32,25 @@ export default function Profile() {
   const [stats, setStats] = useState(null) // null = carregando
   const [error, setError] = useState(null)
   const [reload, setReload] = useState(0)
+  const [changingPassword, setChangingPassword] = useState(false)
 
   // carrega as estatísticas da API
   useEffect(() => {
+    let ignore = false
 
     async function loadData() {
       try {
-        setStats(await statsService.getStats())
+        const data = await statsService.getStats()
+        if (!ignore) setStats(data)
       } catch (error) {
-        setError(error)
+        if (!ignore) setError(error)
       }
     }
 
     loadData()
+    return () => {
+      ignore = true
+    }
   }, [reload])
 
   function retry() {
@@ -61,7 +70,7 @@ export default function Profile() {
           <p className="truncate text-xl font-semibold">{user.name}</p>
           <p className="truncate text-muted-foreground">{user.email}</p>
           {user.createdAt && <p className="text-sm text-muted-foreground">Membro desde {formatDate(user.createdAt)}</p>}
-          <ProfileCounts counts={user._count} />
+          <ProfileCounts userId={user.id} counts={user._count} />
         </div>
       </section>
 
@@ -86,14 +95,21 @@ export default function Profile() {
       </section>
 
       <Separator className="mb-8" />
+      <div className="mb-8 max-w-2xl">
+        <ProfileActivity userId={user.id} counts={user._count} />
+      </div>
+
+      <Separator className="mb-8" />
       <section aria-labelledby="account-heading" className="grid max-w-md gap-4">
         <h2 id="account-heading" className="text-lg font-semibold">Conta</h2>
+        <Button variant="outline" className="h-11 justify-start px-4" onClick={() => setChangingPassword(true)}><KeyRound /> Alterar senha</Button>
         <Button variant="outline" className="h-11 justify-start px-4" onClick={logout}><LogOut /> Sair</Button>
-        <div className="grid gap-2">
-          <Button variant="destructive" className="h-11 justify-start px-4" disabled aria-describedby="delete-hint"><Trash2 /> Excluir conta</Button>
-          <p id="delete-hint" className="text-sm text-muted-foreground">Quando a API tiver a exclusão de conta, este botão ficará ativo.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="destructive" className="h-11 justify-start px-4" disabled><Trash2 /> Excluir conta</Button>
+          <ComingSoon />
         </div>
       </section>
+    <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />
     </PageContainer>
   )
 }

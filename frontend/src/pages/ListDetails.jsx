@@ -26,16 +26,21 @@ export default function ListDetails() {
 
   // carrega a lista (com os títulos) quando a página abre e depois de cada alteração
   useEffect(() => {
+    let ignore = false
 
     async function loadData() {
       try {
-        setList(await listsService.get(id))
+        const data = await listsService.get(id)
+        if (!ignore) setList(data)
       } catch (error) {
-        setError(error)
+        if (!ignore) setError(error)
       }
     }
 
     loadData()
+    return () => {
+      ignore = true
+    }
   }, [id, reload])
 
   async function rename(name) {
@@ -77,7 +82,9 @@ export default function ListDetails() {
     return (
       <PageContainer>
         {back}
-        <EmptyState icon={ListVideo} title="Lista não encontrada" description="Ela pode ter sido excluída." />
+        <EmptyState icon={ListVideo} title="Lista não encontrada" description="Ela pode ter sido excluída.">
+          <Button asChild className="h-11 px-6"><Link to="/listas">Ver minhas listas</Link></Button>
+        </EmptyState>
       </PageContainer>
     )
   }
@@ -103,7 +110,9 @@ export default function ListDetails() {
         }
       />
       {list.items.length === 0 ? (
-        <EmptyState icon={ListVideo} title="Esta lista está vazia" description="Adicione títulos pela biblioteca ou pela página de um filme ou série." />
+        <EmptyState icon={ListVideo} title="Esta lista está vazia" description="Adicione títulos pela biblioteca ou pela página de um filme ou série.">
+          <Button asChild className="h-11 px-6"><Link to="/explorar">Explorar títulos</Link></Button>
+        </EmptyState>
       ) : (
         <MediaGrid>
           {list.items.map(({ media }) => (

@@ -22,6 +22,12 @@ export const authRoutes = {
     return `${import.meta.env.VITE_API_URL}/auth/google/login`
   },
 
+  // precisa do token. Devolve { message }
+  async changePassword(body) {
+    const { data } = await api.patch('/users/change-password', body)
+    return data
+  },
+
   // precisa do token
   async me() {
     const { data } = await api.get('/users/me')
@@ -31,9 +37,45 @@ export const authRoutes = {
 
 // ---------- Backend: perfis públicos e seguidores ----------
 export const usersRoutes = {
+  // público. Devolve [{ id, name, avatarUrl }] (lista vazia quando não acha). q precisa de 2+ letras
+  async search(q) {
+    const { data } = await api.get('/users/search', { params: { q } })
+    return data
+  },
+
   // público; com token, a resposta inclui isFollowing
   async get(id) {
     const { data } = await api.get(`/users/${id}`)
+    return data
+  },
+
+  // atividade do usuário, paginada. Devolvem { items, page, limit, total }
+  // posts e likes: posts no mesmo formato de /posts (likedByMe só com token)
+  async posts(id, page = 1, limit = 10) {
+    const { data } = await api.get(`/users/${id}/posts`, { params: { page, limit } })
+    return data
+  },
+
+  // comentários escritos por ele (em posts ou em filmes/séries)
+  async comments(id, page = 1, limit = 10) {
+    const { data } = await api.get(`/users/${id}/comments`, { params: { page, limit } })
+    return data
+  },
+
+  // posts que ele curtiu
+  async likes(id, page = 1, limit = 10) {
+    const { data } = await api.get(`/users/${id}/likes`, { params: { page, limit } })
+    return data
+  },
+
+  // públicos. Devolvem uma lista de { id, name, avatarUrl }
+  async followers(id) {
+    const { data } = await api.get(`/users/${id}/followers`)
+    return data
+  },
+
+  async following(id) {
+    const { data } = await api.get(`/users/${id}/following`)
     return data
   },
 }
@@ -63,6 +105,18 @@ export const tmdbRoutes = {
 
   async search(query) {
     const { data } = await api.get('/tmdb/search', { params: { query } })
+    return data
+  },
+
+  // lista de gêneros ({ genres: [{ id, name }] })
+  async genres(type) {
+    const { data } = await api.get(`/tmdb/genres/${type}`)
+    return data
+  },
+
+  // títulos de um gênero. sort: 'popularity.desc' ou 'vote_average.desc'
+  async discover(type, genre, sort, page = 1) {
+    const { data } = await api.get(`/tmdb/discover/${type}`, { params: { genre, sort, page } })
     return data
   },
 
@@ -157,6 +211,12 @@ export const statsRoutes = {
 export const postsRoutes = {
   async list() {
     const { data } = await api.get('/posts')
+    return data
+  },
+
+  // feed de quem eu sigo + meus posts (precisa do token). Devolve { items, page, limit, total }
+  async feed(page = 1, limit = 10) {
+    const { data } = await api.get('/posts/feed', { params: { page, limit } })
     return data
   },
 

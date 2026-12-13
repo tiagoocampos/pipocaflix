@@ -8,10 +8,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { PageContainer } from '@/components/PageContainer'
+import { ProfileActivity } from '@/components/ProfileActivity'
 import { ProfileCounts } from '@/components/ProfileCounts'
 import { useAuth } from '@/context/AuthContext'
 import * as usersService from '@/services/usersService'
-import { formatDate, getInitials, notifyPostError, useDocumentTitle } from '@/utils/helpers'
+import { formatDate, getInitials, useDocumentTitle } from '@/utils/helpers'
 
 // Perfil público de outra pessoa, com botão de seguir
 export default function UserProfile() {
@@ -48,6 +49,13 @@ export default function UserProfile() {
 
   async function toggleFollow() {
     setToggling(true)
+    // atualização otimista: muda o botão e o contador na hora; se falhar, volta ao que estava
+    const before = profile
+    setProfile({
+      ...before,
+      isFollowing: !before.isFollowing,
+      _count: { ...before._count, followers: before._count.followers + (before.isFollowing ? -1 : 1) },
+    })
     try {
       const { following, followersCount } = await usersService.toggleFollow(userId)
       setProfile((current) => ({
@@ -55,9 +63,9 @@ export default function UserProfile() {
         isFollowing: following,
         _count: { ...current._count, followers: followersCount },
       }))
-    } catch (err) {
-      notifyPostError(err)
-      if (err.response?.status === 404) toast.error('Este usuário não existe mais')
+    } catch {
+      setProfile(before)
+      toast.error('Não foi possível atualizar. Tente novamente.')
     }
     setToggling(false)
   }
@@ -66,7 +74,11 @@ export default function UserProfile() {
   if (user?.id === userId) return <Navigate to="/perfil" replace />
 
   function renderContent() {
-    if (error?.response?.status === 404) return <EmptyState icon={Users} title="Usuário não encontrado" />
+    if (error?.response?.status === 404) return (
+      <EmptyState icon={Users} title="Usuário não encontrado">
+        <Button asChild variant="outline"><Link to="/comunidade">Voltar à Comunidade</Link></Button>
+      </EmptyState>
+    )
     if (error) return <ErrorState error={error} onRetry={() => { setError(null); setProfile(null); setReload((v) => v + 1) }} title="Não foi possível carregar o perfil" />
     if (profile === null || loading) return <Skeleton className="h-28 w-full" />
 
@@ -79,7 +91,7 @@ export default function UserProfile() {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-semibold">{profile.name}</h1>
           {profile.createdAt && <p className="text-sm text-muted-foreground">Membro desde {formatDate(profile.createdAt)}</p>}
-          <ProfileCounts counts={profile._count} />
+          <ProfileCounts userId={profile.id} counts={profile._count} />
         </div>
         {user ? (
           <Button
@@ -93,12 +105,17 @@ export default function UserProfile() {
           </Button>
         ) : (
           <Button asChild className="h-11 px-5">
-            <Link to="/entrar" state={{ from: location }}>Entre para seguir</Link>
+            <Link to="/entrar" state={{ from: location }}>Seguir</Link>
           </Button>
         )}
       </section>
     )
   }
 
-  return <PageContainer className="max-w-2xl">{renderContent()}</PageContainer>
+  return (
+    <PageContainer className="max-w-2xl">
+      {renderContent()}
+      {profile && !error && <ProfileActivity publicProfile userId={userId} counts={profile._count} authLoading={loading} />}
+    </PageContainer>
+  )
 }

@@ -5,6 +5,12 @@ export function imageUrl(path, size = 'w342') {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
 }
 
+// srcSet com vários tamanhos da mesma imagem (o navegador escolhe o melhor). Ex.: [['w185', 185], ['w342', 342]]
+export function imageSrcSet(path, sizes) {
+  if (!path) return undefined
+  return sizes.map(([size, width]) => `${imageUrl(path, size)} ${width}w`).join(', ')
+}
+
 // Converte um filme/série do TMDB para o formato que as telas usam
 function toMedia(raw, fallbackType) {
   const tmdbType = raw.media_type ?? fallbackType
@@ -93,6 +99,22 @@ export async function getList(type, sort, page = 1) {
   return {
     results: data.results.map((item) => toMedia(item, type)),
     // o TMDB só entrega até a página 500
+    totalPages: Math.min(data.total_pages, 500),
+  }
+}
+
+// GET /tmdb/genres/:type (backend). Devolve [{ id, name }]
+export async function getGenres(type) {
+  const data = await tmdbRoutes.genres(type)
+  return data.genres
+}
+
+// GET /tmdb/discover/:type (backend). sort: 'popular' ou 'top_rated'. Mesmo formato de getList
+export async function discover(type, genreId, sort, page = 1) {
+  const apiSort = sort === 'top_rated' ? 'vote_average.desc' : 'popularity.desc'
+  const data = await tmdbRoutes.discover(type, genreId, apiSort, page)
+  return {
+    results: data.results.map((item) => toMedia(item, type)),
     totalPages: Math.min(data.total_pages, 500),
   }
 }

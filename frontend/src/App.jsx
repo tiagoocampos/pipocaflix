@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration, useLocation } from 'react-router-dom'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
@@ -5,22 +6,25 @@ import { Loading } from '@/components/Loading'
 import { MobileNav } from '@/components/MobileNav'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider, useAuth } from '@/context/AuthContext'
-import Explore from '@/pages/Explore'
-import Home from '@/pages/Home'
-import Community from '@/pages/Community'
-import Library from '@/pages/Library'
-import AuthCallback from '@/pages/AuthCallback'
-import ListDetails from '@/pages/ListDetails'
-import Lists from '@/pages/Lists'
-import Login from '@/pages/Login'
-import MediaDetails from '@/pages/MediaDetails'
-import NotFound from '@/pages/NotFound'
-import PostDetails from '@/pages/PostDetails'
-import Profile from '@/pages/Profile'
-import Register from '@/pages/Register'
-import RouteError from '@/pages/RouteError'
-import Search from '@/pages/Search'
-import UserProfile from '@/pages/UserProfile'
+import { getNextPath, loginPath } from '@/utils/helpers'
+
+// Cada página é carregada só quando é aberta (deixa o primeiro carregamento mais leve)
+const Explore = lazy(() => import('@/pages/Explore'))
+const Home = lazy(() => import('@/pages/Home'))
+const Community = lazy(() => import('@/pages/Community'))
+const Library = lazy(() => import('@/pages/Library'))
+const AuthCallback = lazy(() => import('@/pages/AuthCallback'))
+const ListDetails = lazy(() => import('@/pages/ListDetails'))
+const Lists = lazy(() => import('@/pages/Lists'))
+const Login = lazy(() => import('@/pages/Login'))
+const MediaDetails = lazy(() => import('@/pages/MediaDetails'))
+const NotFound = lazy(() => import('@/pages/NotFound'))
+const PostDetails = lazy(() => import('@/pages/PostDetails'))
+const Profile = lazy(() => import('@/pages/Profile'))
+const Register = lazy(() => import('@/pages/Register'))
+const RouteError = lazy(() => import('@/pages/RouteError'))
+const Search = lazy(() => import('@/pages/Search'))
+const UserProfile = lazy(() => import('@/pages/UserProfile'))
 
 // Raiz do app: o AuthProvider fica aqui dentro do roteador porque usa o useNavigate
 function Root() {
@@ -35,6 +39,13 @@ function Root() {
 
 // Estrutura de todas as telas: cabeçalho, conteúdo da página, rodapé e menu do celular
 function Layout() {
+  const { pathname } = useLocation()
+
+  // ao trocar de página, leva o foco para o conteúdo (leitores de tela anunciam a nova página)
+  useEffect(() => {
+    document.getElementById('conteudo')?.focus({ preventScroll: true })
+  }, [pathname])
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -44,8 +55,10 @@ function Layout() {
         Pular para o conteúdo
       </a>
       <Header />
-      <main id="conteudo" className="flex-1 pb-20 md:pb-0">
-        <Outlet />
+      <main id="conteudo" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0">
+        <Suspense fallback={<Loading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <MobileNav />
@@ -59,7 +72,7 @@ function RequireAuth() {
   const location = useLocation()
 
   if (loading) return <Loading />
-  if (!user) return <Navigate to="/entrar" replace state={{ from: location }} />
+  if (!user) return <Navigate to={loginPath(location.pathname + location.search)} replace />
   return <Outlet />
 }
 
@@ -69,7 +82,7 @@ function GuestOnly() {
   const location = useLocation()
 
   if (loading) return <Loading />
-  if (user) return <Navigate to={location.state?.from ?? '/'} replace />
+  if (user) return <Navigate to={getNextPath(location)} replace />
   return <Outlet />
 }
 

@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { authRoutes } from '@/services/apiRoutes'
+import { getNextPath } from '@/utils/helpers'
 
 // Logo "G" do Google (cores oficiais)
 function GoogleIcon() {
@@ -20,9 +21,7 @@ export function GoogleLoginButton() {
 
   function handleClick() {
     // guarda a página de origem para voltar a ela depois do login (a ida ao Google apaga o state)
-    const from = location.state?.from?.pathname
-    if (from) sessionStorage.setItem('pipocaflix:afterLogin', from)
-    else sessionStorage.removeItem('pipocaflix:afterLogin')
+    sessionStorage.setItem('pipocaflix:afterLogin', getNextPath(location))
   }
 
   return (

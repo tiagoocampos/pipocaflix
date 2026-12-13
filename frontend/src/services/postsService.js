@@ -1,6 +1,7 @@
 import { postsRoutes } from './apiRoutes'
 
 export const list = () => postsRoutes.list()
+export const feed = (page, limit) => postsRoutes.feed(page, limit)
 export const get = (id) => postsRoutes.get(id)
 export const create = (data) => postsRoutes.create(data)
 export const update = (id, data) => postsRoutes.update(id, data)

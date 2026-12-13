@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Loading } from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
-import { getErrorMessage, useDocumentTitle } from '@/utils/helpers'
+import { getErrorMessage, safeNext, useDocumentTitle } from '@/utils/helpers'
 
 // O backend manda o usuário para cá depois do login com Google: /auth/callback?token=<jwt>
 export default function AuthCallback() {
@@ -28,7 +28,7 @@ export default function AuthCallback() {
       try {
         await loginWithToken(token)
         toast.success('Bem-vindo!')
-        const afterLogin = sessionStorage.getItem('pipocaflix:afterLogin') ?? '/'
+        const afterLogin = safeNext(sessionStorage.getItem('pipocaflix:afterLogin')) ?? '/'
         sessionStorage.removeItem('pipocaflix:afterLogin')
         // replace: tira o token da URL e do histórico
         navigate(afterLogin, { replace: true })

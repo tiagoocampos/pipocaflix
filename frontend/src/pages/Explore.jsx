@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { MediaResults } from '@/components/MediaResults'
 import { PageContainer } from '@/components/PageContainer'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { getList } from '@/services/tmdbService'
+import { discover, getGenres, getList } from '@/services/tmdbService'
 import { useDocumentTitle } from '@/utils/helpers'
 
 const SORTS = {
@@ -23,48 +24,81 @@ const SORTS = {
 
 export default function Explore() {
   useDocumentTitle('Explorar')
-  const [type, setType] = useState('movie')
-  const [sort, setSort] = useState('popular')
-  const [page, setPage] = useState(1)
-  const [items, setItems] = useState([])
-  const [totalPages, setTotalPages] = useState(1)
-  const [loading, setLoading] = useState(true)
+  const [searchParams, setSearchParams] = useSearchParams()
+  // aba, lista e página ficam na URL (?tipo=tv&lista=popular&pagina=2)
+  const type = searchParams.get('tipo') === 'tv' ? 'tv' : 'movie'
+  const genre = /^\d+$/.test(searchParams.get('genero') ?? '') ? searchParams.get('genero') : ''
+  const listParam = searchParams.get('lista')
+  // com um gênero escolhido só existem "Populares" e "Mais bem avaliados"
+  const sortOptions = genre ? SORTS[type].slice(0, 2) : SORTS[type]
+  const sort = sortOptions.some((option) => option.value === listParam) ? listParam : 'popular'
+  const page = Math.max(1, Number.parseInt(searchParams.get('pagina'), 10) || 1)
+  const [data, setData] = useState(null) // { key, items, totalPages }
   const [error, setError] = useState(null)
+  const [reload, setReload] = useState(0)
+  const [genres, setGenres] = useState({}) // { movie: [...], tv: [...] }; um gênero que falhar só some do filtro
 
-  // busca UMA página e mostra só os títulos dela
-  async function loadPage(nextPage, nextType, nextSort) {
-    setLoading(true)
-    setError(null)
-    setItems([])
-    try {
-      const data = await getList(nextType, nextSort, nextPage)
-      setItems(data.results)
-      setTotalPages(data.totalPages)
-      setPage(nextPage)
-    } catch (err) {
-      setError(err)
-    }
-    setLoading(false)
-  }
+  // identifica a busca atual: se a resposta guardada é de outra, ainda estamos carregando
+  const key = `${type}-${genre}-${sort}-${page}`
+  const loading = data?.key !== key && !error
 
-  // quando a tela abre, busca a página 1
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadPage(1, 'movie', 'popular')
-  }, [])
+    let ignore = false
 
-  // troca de aba ou de ordenação: volta para a página 1
-  function changeFilters(nextType, nextSort) {
-    setType(nextType)
-    setSort(nextSort)
-    loadPage(1, nextType, nextSort)
+    async function loadPage() {
+      try {
+        const result = genre ? await discover(type, genre, sort, page) : await getList(type, sort, page)
+        if (ignore) return
+        setData({ key, items: result.results, totalPages: result.totalPages })
+        setError(null)
+      } catch (err) {
+        if (!ignore) setError(err)
+      }
+    }
+
+    loadPage()
+    return () => {
+      ignore = true
+    }
+  }, [type, genre, sort, page, key, reload])
+
+  // carrega a lista de gêneros da aba atual (uma vez por aba)
+  const genresLoaded = Boolean(genres[type])
+  useEffect(() => {
+    if (genresLoaded) return
+    let ignore = false
+
+    async function loadGenres() {
+      try {
+        const list = await getGenres(type)
+        if (!ignore) setGenres((current) => ({ ...current, [type]: list }))
+      } catch {
+        if (!ignore) setGenres((current) => ({ ...current, [type]: [] }))
+      }
+    }
+
+    loadGenres()
+    return () => {
+      ignore = true
+    }
+  }, [type, genresLoaded])
+
+  function updateUrl(nextType, nextSort, nextPage = 1, nextGenre = genre) {
+    const params = { tipo: nextType, lista: nextSort }
+    if (nextGenre) params.genero = nextGenre
+    if (nextPage > 1) params.pagina = String(nextPage)
+    setError(null)
+    setSearchParams(params)
   }
 
   // clicou em um número de página
   function goToPage(number) {
-    loadPage(number, type, sort)
+    updateUrl(type, sort, number)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const items = data?.key === key ? data.items : []
+  const totalPages = data?.totalPages ?? 1
 
   return (
     <PageContainer>
@@ -72,27 +106,39 @@ export default function Explore() {
         title="Explorar"
         description="Descubra filmes e séries por categoria."
         actions={
-          <Select value={sort} onValueChange={(value) => changeFilters(type, value)}>
+          <Select value={sort} onValueChange={(value) => updateUrl(type, value, 1)}>
             <SelectTrigger className="h-11 w-52" aria-label="Ordenar por"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {SORTS[type].map((option) => (
+              {sortOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         }
       />
-      <Tabs value={type} onValueChange={(value) => changeFilters(value, 'popular')} className="mb-6">
-        <TabsList>
-          <TabsTrigger value="movie" className="min-h-9 px-4">Filmes</TabsTrigger>
-          <TabsTrigger value="tv" className="min-h-9 px-4">Séries</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        {/* trocar de aba zera o gênero (os ids são diferentes em filmes e séries) */}
+        <Tabs value={type} onValueChange={(value) => updateUrl(value, 'popular', 1, '')}>
+          <TabsList>
+            <TabsTrigger value="movie" className="px-4">Filmes</TabsTrigger>
+            <TabsTrigger value="tv" className="px-4">Séries</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        {(genres[type]?.length ?? 0) > 0 && (
+          <Select value={genre || 'all'} onValueChange={(value) => updateUrl(type, sort, 1, value === 'all' ? '' : value)}>
+            <SelectTrigger className="h-11 w-52" aria-label="Gênero"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos os gêneros</SelectItem>
+              {genres[type].map((item) => <SelectItem key={item.id} value={String(item.id)}>{item.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        )}
+      </div>
       <MediaResults
         items={items}
         loading={loading}
         error={error}
-        onRetry={() => loadPage(page, type, sort)}
+        onRetry={() => { setError(null); setReload(reload + 1) }}
         emptyTitle="Nenhum título encontrado"
       />
       {!error && <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} loading={loading} />}

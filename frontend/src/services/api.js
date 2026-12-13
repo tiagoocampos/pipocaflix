@@ -17,9 +17,10 @@ api.interceptors.response.use(
   (error) => {
     const sentToken = Boolean(error.config?.headers?.Authorization)
     const isMe = error.config?.url === '/users/me'
-    if (error.response?.status === 401 && sentToken && !isMe) {
+    // o AuthProvider escuta este evento e leva ao login pelo router (sem recarregar a página)
+    if (error.response?.status === 401 && sentToken && !isMe && localStorage.getItem('pipocaflix:token')) {
       localStorage.removeItem('pipocaflix:token')
-      window.location.assign('/entrar')
+      window.dispatchEvent(new Event('pipocaflix:session-expired'))
     }
     return Promise.reject(error)
   },

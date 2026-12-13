@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import * as authService from '@/services/authService'
+import { loginPath } from '@/utils/helpers'
 
 const AuthContext = createContext(null)
 
@@ -28,6 +30,19 @@ export function AuthProvider({ children }) {
 
     validateToken()
   }, [])
+
+  // sessão expirou no meio do uso: avisa e vai para o login, guardando a página atual
+  useEffect(() => {
+    function handleExpired() {
+      setUser(null)
+      toast.error('Sua sessão expirou, entre novamente')
+      const here = window.location.pathname + window.location.search
+      if (!window.location.pathname.startsWith('/entrar')) navigate(loginPath(here))
+    }
+
+    window.addEventListener('pipocaflix:session-expired', handleExpired)
+    return () => window.removeEventListener('pipocaflix:session-expired', handleExpired)
+  }, [navigate])
 
   async function login({ email, password }) {
     const { token } = await authService.login({ email, password })

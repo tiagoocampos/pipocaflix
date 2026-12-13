@@ -5,32 +5,19 @@ import { EmptyState } from '@/components/EmptyState'
 import { MediaResults } from '@/components/MediaResults'
 import { PageContainer } from '@/components/PageContainer'
 import { PageHeader } from '@/components/PageHeader'
-import { Input } from '@/components/ui/input'
+import { PeopleResults } from '@/components/PeopleResults'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { search } from '@/services/tmdbService'
 import { useDocumentTitle } from '@/utils/helpers'
 
-export default function Search() {
-  useDocumentTitle('Buscar')
-  const [searchParams, setSearchParams] = useSearchParams()
-  const urlQuery = searchParams.get('q') ?? ''
-  const [value, setValue] = useState(urlQuery)
+// Resultados de filmes e séries (o texto vem do ?q= da URL)
+function TitleResults({ query }) {
   const [scope, setScope] = useState('all')
   const [results, setResults] = useState(null) // null = ainda não chegou resposta
   const [error, setError] = useState(null)
   const [reload, setReload] = useState(0)
-  const query = urlQuery.trim()
 
-  // espera 400ms depois de parar de digitar e então atualiza o ?q= da URL
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const typed = value.trim()
-      if (typed !== urlQuery) setSearchParams(typed ? { q: typed } : {}, { replace: true })
-    }, 400)
-    return () => clearTimeout(timer)
-  }, [value, urlQuery, setSearchParams])
-
-  // busca quando o texto da URL (ou o filtro) muda
   useEffect(() => {
     if (query.length < 2) return
     let ignore = false
@@ -42,57 +29,69 @@ export default function Search() {
         setResults(data)
         setError(null)
       } catch (err) {
-        if (ignore) return
-        setError(err)
+        if (!ignore) setError(err)
       }
     }
 
     loadResults()
-
     return () => {
       ignore = true
     }
   }, [query, scope, reload])
 
-  function retry() {
-    setError(null)
-    setReload(reload + 1)
+  if (query.length < 2) {
+    return <EmptyState icon={SearchIcon} title="Comece a digitar" description="Digite pelo menos 2 letras na busca do topo." />
+  }
+
+  return (
+    <>
+      <Select value={scope} onValueChange={setScope}>
+        <SelectTrigger className="mb-6 h-11 w-44" aria-label="Tipo de título"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Filmes e séries</SelectItem>
+          <SelectItem value="movie">Só filmes</SelectItem>
+          <SelectItem value="tv">Só séries</SelectItem>
+        </SelectContent>
+      </Select>
+      <MediaResults
+        items={results ?? []}
+        loading={results === null}
+        error={error}
+        onRetry={() => {
+          setError(null)
+          setReload(reload + 1)
+        }}
+        emptyTitle={`Nada encontrado para “${query}”`}
+        emptyDescription="Confira a grafia ou tente outro título."
+      />
+    </>
+  )
+}
+
+export default function Search() {
+  useDocumentTitle('Buscar')
+  const [searchParams, setSearchParams] = useSearchParams()
+  // o texto vem da busca do cabeçalho (?q=); a aba fica em ?tipo=
+  const query = (searchParams.get('q') ?? '').trim()
+  const tab = searchParams.get('tipo') === 'pessoas' ? 'pessoas' : 'titulos'
+
+  function changeTab(value) {
+    const params = {}
+    if (query) params.q = query
+    if (value === 'pessoas') params.tipo = 'pessoas'
+    setSearchParams(params, { replace: true })
   }
 
   return (
     <PageContainer>
-      <PageHeader title="Buscar" description="Encontre filmes e séries pelo título." />
-      <div className="relative mb-4">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input
-          type="search"
-          autoFocus
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="Digite o nome de um filme ou série"
-          aria-label="Buscar filmes e séries"
-          className="h-12 pl-9 text-base"
-        />
-      </div>
-      <Tabs value={scope} onValueChange={setScope} className="mb-6">
+      <PageHeader title="Buscar" description={query ? `Resultados para “${query}”` : undefined} />
+      <Tabs value={tab} onValueChange={changeTab} className="mb-6">
         <TabsList>
-          <TabsTrigger value="all" className="min-h-9 px-4">Tudo</TabsTrigger>
-          <TabsTrigger value="movie" className="min-h-9 px-4">Filmes</TabsTrigger>
-          <TabsTrigger value="tv" className="min-h-9 px-4">Séries</TabsTrigger>
+          <TabsTrigger value="titulos" className="px-4">Filmes e séries</TabsTrigger>
+          <TabsTrigger value="pessoas" className="px-4">Pessoas</TabsTrigger>
         </TabsList>
       </Tabs>
-      {query.length < 2 ? (
-        <EmptyState icon={SearchIcon} title="Comece a digitar" description="Digite pelo menos 2 letras para buscar." />
-      ) : (
-        <MediaResults
-          items={results ?? []}
-          loading={results === null}
-          error={error}
-          onRetry={retry}
-          emptyTitle={`Nada encontrado para “${query}”`}
-          emptyDescription="Confira a grafia ou tente outro título."
-        />
-      )}
+      {tab === 'pessoas' ? <PeopleResults query={query} /> : <TitleResults query={query} />}
     </PageContainer>
   )
 }
