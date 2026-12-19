@@ -72,13 +72,21 @@ export function AuthProvider({ children }) {
     await login({ email, password })
   }
 
-  function logout() {
+  async function logout() {
     localStorage.removeItem('pipocaflix:token')
+    // sai da página protegida antes de limpar o usuário, senão o RequireAuth manda para o login
+    await navigate('/', { flushSync: true })
     setUser(null)
-    navigate('/')
   }
 
-  return <AuthContext.Provider value={{ user, loading, login, loginWithToken, register, logout }}>{children}</AuthContext.Provider>
+  // apaga a conta no backend e, só se der certo, encerra a sessão
+  async function deleteAccount(password) {
+    await authService.deleteAccount(password)
+    toast.success('Sua conta foi excluída')
+    logout()
+  }
+
+  return <AuthContext.Provider value={{ user, loading, login, loginWithToken, register, logout, deleteAccount }}>{children}</AuthContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

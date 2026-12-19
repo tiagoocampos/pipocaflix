@@ -18,6 +18,7 @@ const ListDetails = lazy(() => import('@/pages/ListDetails'))
 const Lists = lazy(() => import('@/pages/Lists'))
 const Login = lazy(() => import('@/pages/Login'))
 const MediaDetails = lazy(() => import('@/pages/MediaDetails'))
+const Messages = lazy(() => import('@/pages/Messages'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 const PostDetails = lazy(() => import('@/pages/PostDetails'))
 const Profile = lazy(() => import('@/pages/Profile'))
@@ -118,6 +119,8 @@ const router = createBrowserRouter([
               { path: 'listas', element: <Lists /> },
               { path: 'listas/:id', element: <ListDetails /> },
               { path: 'perfil', element: <Profile /> },
+              { path: 'mensagens', element: <Messages /> },
+              { path: 'mensagens/:userId', element: <Messages /> },
             ],
           },
           { path: '*', element: <NotFound /> },
