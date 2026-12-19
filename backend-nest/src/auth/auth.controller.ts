@@ -26,6 +26,7 @@ export class AuthController {
   googleCallback(@Req() req: any, @Res() res: any) {
     const token = this.authService.generateToken(req.user);
     res.redirect(`${process.env.FRONTEND_URL}/auth/callback?token=${token}`);
+    
   }
 
 }
