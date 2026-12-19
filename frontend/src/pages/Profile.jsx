@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog'
-import { ComingSoon } from '@/components/ComingSoon'
+import { DeleteAccountDialog } from '@/components/DeleteAccountDialog'
 import { ErrorState } from '@/components/ErrorState'
 import { PageContainer } from '@/components/PageContainer'
 import { PageHeader } from '@/components/PageHeader'
@@ -33,6 +33,7 @@ export default function Profile() {
   const [error, setError] = useState(null)
   const [reload, setReload] = useState(0)
   const [changingPassword, setChangingPassword] = useState(false)
+  const [deletingAccount, setDeletingAccount] = useState(false)
 
   // carrega as estatísticas da API
   useEffect(() => {
@@ -104,12 +105,10 @@ export default function Profile() {
         <h2 id="account-heading" className="text-lg font-semibold">Conta</h2>
         <Button variant="outline" className="h-11 justify-start px-4" onClick={() => setChangingPassword(true)}><KeyRound /> Alterar senha</Button>
         <Button variant="outline" className="h-11 justify-start px-4" onClick={logout}><LogOut /> Sair</Button>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="destructive" className="h-11 justify-start px-4" disabled><Trash2 /> Excluir conta</Button>
-          <ComingSoon />
-        </div>
+        <Button variant="destructive" className="h-11 justify-start px-4" onClick={() => setDeletingAccount(true)}><Trash2 /> Excluir conta</Button>
       </section>
     <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />
+    <DeleteAccountDialog open={deletingAccount} onOpenChange={setDeletingAccount} />
     </PageContainer>
   )
 }

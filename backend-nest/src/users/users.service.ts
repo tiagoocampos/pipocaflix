@@ -4,6 +4,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 @Injectable()
 export class UsersService {
 
@@ -373,6 +374,35 @@ export class UsersService {
     });
 
     return { message: 'Senha alterada com sucesso' };
+  }
+
+  async deleteAccount(userId: string, dto: DeleteAccountDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    
+    if (user.password) {
+      if (!dto?.password) {
+        throw new BadRequestException('Informe sua senha');
+      }
+
+      const passwordMatches = await bcrypt.compare(dto.password, user.password);
+
+      if (!passwordMatches) {
+        throw new BadRequestException('Senha incorreta');
+      }
+    }
+
+    await this.prisma.user.delete({
+      where: { id: userId },
+    });
+
+    return { message: 'Conta deletada com sucesso' };
   }
 
 }

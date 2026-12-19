@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
-import { UserCheck, UserPlus, Users } from 'lucide-react'
+import { MessageCircle, UserCheck, UserPlus, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -93,6 +93,12 @@ export default function UserProfile() {
           {profile.createdAt && <p className="text-sm text-muted-foreground">Membro desde {formatDate(profile.createdAt)}</p>}
           <ProfileCounts userId={profile.id} counts={profile._count} />
         </div>
+        {/* o backend exige que os dois se sigam; aqui só dá para saber se eu sigo */}
+        {user && profile.isFollowing && (
+          <Button asChild variant="outline" className="h-11 px-5">
+            <Link to={`/mensagens/${userId}`}><MessageCircle /> Mensagem</Link>
+          </Button>
+        )}
         {user ? (
           <Button
             className="h-11 px-5"

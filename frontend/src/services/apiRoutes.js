@@ -28,6 +28,12 @@ export const authRoutes = {
     return data
   },
 
+  // precisa do token. Apaga a conta de vez; body: { password? }. Devolve { message }
+  async deleteAccount(body) {
+    const { data } = await api.delete('/users/delete-account', { data: body })
+    return data
+  },
+
   // precisa do token
   async me() {
     const { data } = await api.get('/users/me')
@@ -85,6 +91,21 @@ export const followsRoutes = {
   // segue ou deixa de seguir. Devolve { following, followersCount }
   async toggle(userId) {
     const { data } = await api.post(`/follows/${userId}`)
+    return data
+  },
+}
+
+// ---------- Backend: mensagens privadas (precisa do token) ----------
+export const messagesRoutes = {
+  // só entre quem se segue mutuamente. Devolve a mensagem criada
+  async send(userId, content) {
+    const { data } = await api.post(`/messages/${userId}`, { content })
+    return data
+  },
+
+  // devolve [{ user: { id, name, avatarUrl }, lastMessage, unread }], da conversa mais recente à mais antiga
+  async conversations() {
+    const { data } = await api.get('/messages/conversations')
     return data
   },
 }

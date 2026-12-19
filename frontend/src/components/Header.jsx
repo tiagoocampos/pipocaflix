@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Bell, ListVideo, LogOut, User } from 'lucide-react'
+import { Bell, ListVideo, LogOut, MessageCircle, User } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -47,6 +47,12 @@ export function Header() {
         </nav>
         <SearchForm className="ml-auto min-w-0 flex-1 md:max-w-sm" />
 
+        {user && (
+          <Button asChild variant="ghost" size="icon" className="size-11 shrink-0 rounded-full">
+            <Link to="/mensagens" aria-label="Mensagens"><MessageCircle /></Link>
+          </Button>
+        )}
+
         {/* notificações (logado): ainda sem backend */}
         {user && (
           <DropdownMenu>
@@ -85,6 +91,9 @@ export function Header() {
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild className="min-h-11">
                 <Link to="/perfil"><User /> Perfil</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="min-h-11">
+                <Link to="/mensagens"><MessageCircle /> Mensagens</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="min-h-11">
                 <Link to="/listas"><ListVideo /> Minhas listas</Link>

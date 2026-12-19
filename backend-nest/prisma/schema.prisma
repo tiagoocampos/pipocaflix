@@ -35,6 +35,9 @@ model User {
   posts     Post[]
   comments  Comment[]
   likes     Like[]
+
+    sentMessages     Message[] @relation("MessagesSent")
+  receivedMessages Message[] @relation("MessagesReceived")
 }
 
 model Follow {
@@ -143,4 +146,20 @@ model ListItem {
   media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
 
   @@id([listId, mediaId])
+}
+
+model Message {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  senderId   String    @db.Uuid
+  receiverId String    @db.Uuid
+  content    String
+  readAt     DateTime?            // null = ainda não lida; é o relógio das 24h
+  createdAt  DateTime  @default(now())
+
+  // duas relações com User: o Prisma exige um NOME em cada uma (como no Follow)
+  sender   User @relation("MessagesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("MessagesReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, receiverId, createdAt])   // buscar a conversa entre duas pessoas
+  @@index([receiverId, readAt])                // não lidas e limpeza
 }

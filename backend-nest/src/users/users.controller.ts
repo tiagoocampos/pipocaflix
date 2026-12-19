@@ -6,6 +6,7 @@ import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { CurrentUser } from 'src/auth/current-user.decorator';
 import { OptionalJwtAuthGuard } from 'src/auth/optional-jwt-auth.guard';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 
 @Controller('users')
 export class UsersController {
@@ -79,6 +80,13 @@ export class UsersController {
   @Patch('change-password')
   changePassword(@Body() dto: ChangePasswordDto, @CurrentUser('userId') userId: string) {
     return this.usersService.changePassword(dto, userId);
+  }
+
+  //deletar conta
+  @UseGuards(JwtAuthGuard)
+  @Delete('delete-account')
+  deleteAccount(@CurrentUser('userId') userId: string, @Body() dto: DeleteAccountDto) {
+    return this.usersService.deleteAccount(userId, dto);
   }
 
 }

@@ -30,7 +30,12 @@ export class AuthService {
         email: user.email,
         avatarUrl: user.avatarUrl,
       },
+
+      
     };
+
+
+    
   }
 
   // Gera o JWT. Usado pelo login normal e pelo login com Google.
