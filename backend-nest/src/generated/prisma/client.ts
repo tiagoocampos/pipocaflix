@@ -84,3 +84,8 @@ export type List = Prisma.ListModel
  * 
  */
 export type ListItem = Prisma.ListItemModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel
